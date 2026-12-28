@@ -86,7 +86,7 @@ def fetch_ohlcv(ticker: str, period: str = HISTORICAL_PERIOD,
     Returns DataFrame with columns: Open, High, Low, Close, Volume
     """
     # Step 1: Check cache
-    cached = _load_cache(ticker, period, interval)
+    cached = _load_cache(ticker, period, interval) if interval == "1d" else None
     if cached is not None:
         return cached
 
@@ -133,7 +133,8 @@ def fetch_ohlcv(ticker: str, period: str = HISTORICAL_PERIOD,
             df.dropna(inplace=True)
 
             # Step 3: Save to cache
-            _save_cache(df, ticker, period, interval)
+            if interval == '1d':
+                _save_cache(df, ticker, period, interval)
             logger.info(f"Fetched {len(df)} rows for {ticker}")
             return df
 

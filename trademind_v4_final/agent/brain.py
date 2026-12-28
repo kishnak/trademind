@@ -1,25 +1,22 @@
 """
 agent/brain.py
-The main agent. Orchestrates all modules and makes trade decisions.
+Legacy daily scanner. Builds research signals only.
 Runs on a schedule — scans all watchlist stocks, generates signals,
-validates risk, then hands off to paper_trader or live_trader.
+validates risk, then returns a ranked research report.
 """
 
 import logging
 from datetime import datetime
 
 from config.watchlist import WATCHLIST
-from config.settings import TRADING_MODE, BUY_SCORE_THRESHOLD
 from data.fetcher import (
     fetch_ohlcv, fetch_news_headlines,
-    filter_headlines_for_ticker, fetch_live_price
+    filter_headlines_for_ticker
 )
 from signals.technical import compute_indicators, score_technical
 from signals.sentiment import score_sentiment, score_sentiment_keywords
 from signals.combiner import combine_signals
-from risk.position_sizer import (
-    calculate_position, check_daily_loss_limit, check_drawdown_limit
-)
+from risk.position_sizer import calculate_position
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +29,7 @@ class TradeMindAgent:
     - Scan watchlist stocks on schedule
     - Generate trade signals
     - Validate risk before any trade
-    - Execute via paper_trader (Phase 3) or live_trader (Phase 4)
+    - Read-only ranking, no execution
     - Send alerts via Telegram
     """
 
@@ -49,7 +46,7 @@ class TradeMindAgent:
         self.open_trades     = {}   # {ticker: trade_dict}
         self.use_finbert     = use_finbert
         self.scan_results    = []   # store latest scan for dashboard
-        self.mode            = TRADING_MODE
+        self.mode            = "scan"
 
         logger.info(f"TradeMind Agent initialized | Mode: {self.mode} | Capital: ₹{capital}")
 
@@ -70,9 +67,6 @@ class TradeMindAgent:
             try:
                 result = self.analyse_stock(ticker, all_headlines)
                 results.append(result)
-
-                if result["signal"] == "BUY" and result["confidence"] != "LOW":
-                    self._handle_buy_signal(result)
 
             except Exception as e:
                 logger.error(f"Scan failed for {ticker}: {e}")
@@ -139,70 +133,6 @@ class TradeMindAgent:
             "reasons":      combined["reasons"],
             "timestamp":    datetime.now().isoformat(),
         }
-
-    # ── Trade handling ─────────────────────────────────────────────────────────
-
-    def _handle_buy_signal(self, signal: dict):
-        """Process a BUY signal through risk filter, then execute or skip."""
-
-        ticker   = signal["ticker"]
-        price    = signal["price"]
-        position = signal["position"]
-
-        # Already in this stock
-        if ticker in self.open_trades:
-            logger.info(f"Already in {ticker} — skipping")
-            return
-
-        # Daily loss limit check
-        if not check_daily_loss_limit(self.daily_pnl, self.capital):
-            logger.warning("Daily loss limit hit. No new trades today.")
-            return
-
-        # Drawdown check
-        if not check_drawdown_limit(self.peak_capital, self.capital):
-            logger.critical("Max drawdown limit hit. Agent halted.")
-            return
-
-        # Position validation
-        if not position["valid"]:
-            logger.warning(f"Trade rejected for {ticker}: {position['rejection']}")
-            return
-
-        # ── Execute ───────────────────────────────────────────────────────────
-        if self.mode == "paper":
-            self._paper_execute(signal, position)
-        elif self.mode == "live":
-            self._live_execute(signal, position)
-
-    def _paper_execute(self, signal: dict, position: dict):
-        """Record a paper trade."""
-        from agent.paper_trader import PaperTrader
-        pt = PaperTrader()
-        trade = pt.open_trade(
-            ticker      = signal["ticker"],
-            entry_price = signal["price"],
-            sl_price    = signal["price"] * 0.93,
-            target_1    = position["target_1"],
-            target_2    = position["target_2"],
-            qty         = position["qty"],
-            signal_score = signal["final_score"],
-            reasons     = signal["reasons"],
-        )
-        self.open_trades[signal["ticker"]] = trade
-        self.capital -= position["capital_used"]
-        logger.info(f"PAPER TRADE OPENED: {signal['ticker']} @ ₹{signal['price']} | qty={position['qty']}")
-
-    def _live_execute(self, signal: dict, position: dict):
-        """Execute a live order via Zerodha Kite API."""
-        from agent.live_trader import LiveTrader
-        lt = LiveTrader()
-        lt.place_buy_order(
-            ticker    = signal["ticker"],
-            qty       = position["qty"],
-            sl_price  = round(signal["price"] * 0.93, 2),
-            target    = position["target_1"],
-        )
 
     # ── Utilities ──────────────────────────────────────────────────────────────
 

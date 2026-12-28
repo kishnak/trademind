@@ -1,3 +1,5 @@
+> **Archived research copy.** Real order placement is disabled. Use the [root guide](../README.md) for current risk controls and commands. The legacy instructions below are historical only.
+
 # TradeMind AI Trading Agent
 
 AI-powered stock market agent for NSE/BSE (Indian markets).

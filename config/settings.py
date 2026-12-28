@@ -1,7 +1,6 @@
 """
 config/settings.py
-All configuration in one place. Edit this file before running anything.
-Copy .env.example to .env and fill in your actual keys.
+Legacy daily scanner settings only. Broker order placement is disabled.
 """
 
 import os
@@ -9,23 +8,18 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# ── Zerodha Kite (Phase 4 only — leave blank until then) ──────────────────────
-KITE_API_KEY    = os.getenv("KITE_API_KEY", "")
-KITE_API_SECRET = os.getenv("KITE_API_SECRET", "")
-KITE_ACCESS_TOKEN = os.getenv("KITE_ACCESS_TOKEN", "")   # refreshed daily
-
 # ── Telegram alerts ────────────────────────────────────────────────────────────
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID   = os.getenv("TELEGRAM_CHAT_ID", "")
 
 # ── Risk management (NON-NEGOTIABLE — do not loosen these) ────────────────────
 TOTAL_CAPITAL        = float(os.getenv("TOTAL_CAPITAL", "3000"))   # ₹ starting capital
-RISK_PER_TRADE_PCT   = 5.0        # max 5% of capital at risk per trade
+RISK_PER_TRADE_PCT   = 0.5        # max 0.5% of capital at risk per trade
 MAX_SL_PCT           = 7.0        # stop loss never wider than 7% below entry
 MIN_RR_RATIO         = 2.0        # minimum reward:risk required to take trade
 MAX_OPEN_TRADES      = 2          # never hold more than 2 positions simultaneously
-MAX_DAILY_LOSS_PCT   = 3.0        # halt trading if daily loss exceeds 3% of capital
-MAX_DRAWDOWN_PCT     = 15.0       # halt entire system if drawdown > 15%
+MAX_DAILY_LOSS_PCT   = 1.5        # halt trading if daily loss reaches 1.5% of capital
+MAX_DRAWDOWN_PCT     = 6.0        # halt entire system if drawdown reaches 6%
 
 # ── Signal thresholds ──────────────────────────────────────────────────────────
 RSI_OVERSOLD         = 35
@@ -55,7 +49,5 @@ BSE_SUFFIX           = ".BO"      # yfinance BSE suffix
 TRADE_LOG_PATH       = "logs/trades.csv"
 BACKTEST_RESULTS_PATH = "logs/backtest_results.csv"
 
-# ── Mode ───────────────────────────────────────────────────────────────────────
-# "paper"  → simulate trades, no real orders (Phase 3)
-# "live"   → real orders via Kite API (Phase 4 — validate paper first)
-TRADING_MODE = os.getenv("TRADING_MODE", "paper")
+# This legacy configuration is always offline with respect to order placement.
+TRADING_MODE = "paper"

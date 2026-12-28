@@ -1,7 +1,7 @@
 """
 backtest/engine.py
 Backtest any strategy on historical data BEFORE risking real money.
-Do not skip this step. Your strategy must show 55%+ win rate here first.
+Research only. Use the intraday replay in the root README for execution tests.
 
 Usage:
     python -m backtest.engine --ticker RELIANCE.NS --period 2y
@@ -52,6 +52,7 @@ def run_backtest(ticker: str, initial_capital: float = 10000,
     # ── Simulation ────────────────────────────────────────────────────────────
     capital       = initial_capital
     peak_capital  = initial_capital
+    worst_drawdown = 0.0
     trades        = []
     in_trade      = False
     entry_price   = 0
@@ -73,7 +74,7 @@ def run_backtest(ticker: str, initial_capital: float = 10000,
             # Stop loss hit (price touched SL intraday via Low)
             if low <= sl_price:
                 pnl      = (sl_price - entry_price) * qty
-                capital += pnl
+                capital += entry_price * qty + pnl
                 trades.append({
                     "ticker":      ticker,
                     "entry_date":  entry_date,
@@ -90,7 +91,7 @@ def run_backtest(ticker: str, initial_capital: float = 10000,
             # Target hit (price touched T1 intraday via High)
             elif high >= target_price:
                 pnl      = (target_price - entry_price) * qty
-                capital += pnl
+                capital += entry_price * qty + pnl
                 trades.append({
                     "ticker":      ticker,
                     "entry_date":  entry_date,
@@ -124,7 +125,9 @@ def run_backtest(ticker: str, initial_capital: float = 10000,
                     capital     -= pos["capital_used"]
                     in_trade     = True
 
-        peak_capital = max(peak_capital, capital)
+        equity = capital + (price * qty if in_trade else 0)
+        peak_capital = max(peak_capital, equity)
+        worst_drawdown = max(worst_drawdown, (peak_capital - equity) / peak_capital)
 
     # ── Close any open trade at end of period ─────────────────────────────────
     if in_trade:
@@ -155,7 +158,7 @@ def run_backtest(ticker: str, initial_capital: float = 10000,
     total_pnl     = round(trades_df["pnl"].sum(), 2)
     avg_win       = round(trades_df[trades_df["result"]=="WIN"]["pnl"].mean(), 2) if wins else 0
     avg_loss      = round(trades_df[trades_df["result"]=="LOSS"]["pnl"].mean(), 2) if losses else 0
-    max_drawdown  = round(((peak_capital - capital) / peak_capital) * 100, 1)
+    max_drawdown  = round(worst_drawdown * 100, 1)
     total_return  = round(((capital - initial_capital) / initial_capital) * 100, 1)
 
     # Expectancy: (win_rate × avg_win) + (loss_rate × avg_loss)
@@ -201,8 +204,7 @@ def _print_backtest_report(m: dict):
     print(f"Avg loss        : ₹{m['avg_loss']}")
     print(f"Expectancy/trade: ₹{m['expectancy']}")
     print(f"Max drawdown    : {m['max_drawdown_pct']}%")
-    verdict = "✓ STRATEGY VALID" if m['win_rate_pct'] >= 55 and m['expectancy'] > 0 else "✗ STRATEGY NEEDS WORK"
-    print(f"\nVerdict: {verdict}")
+    print("Legacy daily simulation only. Gross results exclude costs and use bar-close entries.")
     print("="*50 + "\n")
 
 

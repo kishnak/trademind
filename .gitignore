@@ -25,9 +25,23 @@ logs/
 Thumbs.db
 
 # Misc
-test_*.py
+!tests/test_*.py
 *.log
 *.csv
 !requirements.txt
 !render.yaml
 !Procfile
+
+.env.*
+!.env.example
+.runtime/
+*.sqlite*
+*.db*
+*.lock
+local/
+*.pem
+.upstox/
+!examples/*.csv
+config.json
+credentials.json
+*.sqlite-*

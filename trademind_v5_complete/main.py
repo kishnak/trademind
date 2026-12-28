@@ -2,7 +2,7 @@
 main.py — TradeMind Agent Entry Point
 
 Usage:
-    # Run full agent (paper mode, scans every day at 9:30 AM IST)
+    # Legacy analysis only. See root README for the V6 engine.
     python main.py
 
     # Backtest a specific stock
@@ -47,7 +47,8 @@ logger = logging.getLogger("main")
 # ── Market hours check (IST) ───────────────────────────────────────────────────
 def is_market_open() -> bool:
     """NSE trades Mon–Fri, 9:15 AM – 3:30 PM IST."""
-    now = datetime.now()
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
     if now.weekday() >= 5:          # Saturday, Sunday
         return False
     hour, minute = now.hour, now.minute
@@ -87,7 +88,7 @@ def eod_summary(agent: TradeMindAgent):
 # ── Main ───────────────────────────────────────────────────────────────────────
 def main():
     parser = argparse.ArgumentParser(description="TradeMind AI Agent")
-    parser.add_argument("--mode",    default="agent",
+    parser.add_argument("--mode",    default="scan",
                         choices=["agent", "backtest", "scan", "performance"],
                         help="Run mode")
     parser.add_argument("--ticker",  default="RELIANCE.NS",
@@ -131,12 +132,12 @@ def main():
 
     # ── Full agent mode (scheduled) ────────────────────────────────────────────
     if args.mode == "agent":
-        logger.info(f"Agent running in {TRADING_MODE.upper()} mode")
+        logger.info(f"Legacy read-only scanner")
         logger.info("Scheduled: 9:30 scan | 13:00 midday | 15:45 EOD")
 
-        schedule.every().day.at("09:30").do(morning_scan, agent=agent)
-        schedule.every().day.at("13:00").do(midday_check, agent=agent)
-        schedule.every().day.at("15:45").do(eod_summary, agent=agent)
+        schedule.every().day.at("09:30", "Asia/Kolkata").do(morning_scan, agent=agent)
+        schedule.every().day.at("13:00", "Asia/Kolkata").do(midday_check, agent=agent)
+        schedule.every().day.at("15:45", "Asia/Kolkata").do(eod_summary, agent=agent)
 
         # Run an immediate scan on startup for testing
         logger.info("Running immediate scan on startup...")

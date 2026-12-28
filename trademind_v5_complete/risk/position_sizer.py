@@ -5,6 +5,7 @@ THIS MODULE IS NON-NEGOTIABLE. Every trade must pass through here.
 """
 
 import logging
+import math
 from config.settings import (
     TOTAL_CAPITAL, RISK_PER_TRADE_PCT, MAX_SL_PCT,
     MIN_RR_RATIO, MAX_OPEN_TRADES, MAX_DAILY_LOSS_PCT
@@ -44,7 +45,9 @@ def calculate_position(entry_price: float, stop_loss_price: float,
             "rejection":       str | None — reason if invalid
         }
     """
-    capital = available_capital or TOTAL_CAPITAL
+    capital = TOTAL_CAPITAL if available_capital is None else available_capital
+    if not all(math.isfinite(v) and v > 0 for v in (entry_price, stop_loss_price, capital)):
+        return {"valid": False, "rejection": "No cash or invalid prices", "qty": 0}
     rejection = None
 
     # ── Validations ───────────────────────────────────────────────────────────
@@ -67,11 +70,12 @@ def calculate_position(entry_price: float, stop_loss_price: float,
 
     # ── Position sizing ───────────────────────────────────────────────────────
     risk_amount = capital * (RISK_PER_TRADE_PCT / 100)   # ₹ allowed to lose
-    qty         = int(risk_amount / sl_distance)          # shares to buy
+    qty         = min(int(risk_amount / sl_distance), int(capital / entry_price))
+    risk_amount = qty * sl_distance
 
     if qty < 1:
         rejection = (f"Capital too small: ₹{capital} with ₹{sl_distance:.2f} SL "
-                     f"distance gives qty=0. Widen SL slightly or add capital.")
+                     f"distance gives qty=0. Skip this trade.")
 
     capital_used   = qty * entry_price
     pct_of_capital = (capital_used / capital) * 100
@@ -117,10 +121,12 @@ def check_daily_loss_limit(daily_pnl: float, capital: float = None) -> bool:
     Returns True if daily loss is within limit.
     Returns False (halt trading) if daily loss exceeds MAX_DAILY_LOSS_PCT.
     """
-    cap = capital or TOTAL_CAPITAL
+    cap = TOTAL_CAPITAL if capital is None else capital
+    if not math.isfinite(cap) or not math.isfinite(daily_pnl) or cap <= 0:
+        return False
     max_loss = cap * (MAX_DAILY_LOSS_PCT / 100)
 
-    if daily_pnl < -max_loss:
+    if daily_pnl <= -max_loss:
         logger.critical(
             f"DAILY LOSS LIMIT HIT: ₹{abs(daily_pnl):.0f} > ₹{max_loss:.0f}. "
             f"Trading HALTED for today."
@@ -135,9 +141,11 @@ def check_drawdown_limit(peak_capital: float, current_capital: float) -> bool:
     Returns False (halt system) if drawdown exceeds MAX_DRAWDOWN_PCT.
     """
     from config.settings import MAX_DRAWDOWN_PCT
+    if not math.isfinite(peak_capital) or peak_capital <= 0 or not math.isfinite(current_capital):
+        return False
     drawdown_pct = ((peak_capital - current_capital) / peak_capital) * 100
 
-    if drawdown_pct > MAX_DRAWDOWN_PCT:
+    if drawdown_pct >= MAX_DRAWDOWN_PCT:
         logger.critical(
             f"MAX DRAWDOWN HIT: {drawdown_pct:.1f}% > {MAX_DRAWDOWN_PCT}%. "
             f"System HALTED. Review strategy before resuming."
