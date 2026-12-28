@@ -125,7 +125,8 @@ class Market(unittest.TestCase):
                 path.write_text(json.dumps(bad))
                 with self.assertRaises(Unsafe):
                     reviewed(path, STOCKS, CAP, tomorrow)
-            for edit in ({"version": "nse-5m-v1"}, {"sessions": float("nan")},
+            for edit in ({"version": "nse-5m-v1"}, {"version": "nse-5m-v2"},
+                         {"sessions": float("nan")},
                          {"forward": {**report["forward"], "trades": float("nan")}}):
                 path.write_text(json.dumps({**report, **edit}))
                 with self.assertRaises(Unsafe):

@@ -1,0 +1,4 @@
+# Offline experiment only. The trading process never imports scikit-learn.
+scikit-learn==1.8.0
+# For the legacy accounting regression in the complete suite.
+pandas==2.2.3

@@ -5,7 +5,7 @@ from math import ceil
 
 from .market import BAR, BENCH, FIRST, CUTOFF, OPEN, ceil_tick
 
-VERSION = "nse-5m-v2"
+VERSION = "nse-5m-v3"
 
 
 @dataclass(frozen=True)
@@ -31,14 +31,18 @@ def rank(history, stocks, end):
     if any([b.start for b in history.get(k, [])] != stamps for k in stocks):
         return "incomplete universe", []
 
-    market_move = bars[-1].close / bars[0].open - 1
+    # Compare thresholds in basis points using integer prices. For example,
+    # 2,003,000 / 2,000,000 - 1 rounds to slightly more than 0.0015.
+    opening = bars[0].open
+    change = (bars[-1].close - opening) * 10000
+    market_move = bars[-1].close / opening - 1
     returns = {k: history[k][-1].close / history[k][0].open - 1 for k in stocks}
     breadth = sum(r > 0 for r in returns.values()) / len(stocks)
-    if (bars[-1].high - bars[-1].low) / bars[-1].open > 0.012 or abs(market_move) > .025:
+    if (bars[-1].high - bars[-1].low)*10000 > 120*bars[-1].open or abs(change) > 250*opening:
         return "volatility pause", []
-    if market_move >= .002 and breadth >= .6 and bars[-1].close > bars[-3].close:
+    if change >= 20*opening and breadth >= .6 and bars[-1].close > bars[-3].close:
         regime = "uptrend"
-    elif abs(market_move) <= .0015 and .25 <= breadth <= .75:
+    elif abs(change) <= 15*opening and .25 <= breadth <= .75:
         regime = "range"
     else:
         return "weak or unclear", []
@@ -51,7 +55,12 @@ def rank(history, stocks, end):
         if base <= 0 or last.close * last.volume < 100_000_000:
             continue  # at least Rs 10 lakh traded in this five-minute bar
         rv = last.volume / base
-        vwap = sum((b.low + b.close + b.high) * b.volume for b in series) / (3 * sum(b.volume for b in series))
+        # Each close must be compared with the cumulative VWAP at that close.
+        previous_value = sum((b.low + b.close + b.high) * b.volume for b in series[:-1])
+        previous_volume = sum(b.volume for b in series[:-1])
+        previous_vwap = previous_value / (3 * previous_volume)
+        current_value = previous_value + (last.low + last.close + last.high) * last.volume
+        vwap = current_value / (3 * (previous_volume + last.volume))
         sector = fmean(returns[s] for s in stocks if stocks[s].sector == stock.sector)
         relative = returns[k] - market_move
         opening_high = max(b.high for b in series[:3])
@@ -64,7 +73,7 @@ def rank(history, stocks, end):
                 name = "momentum"
             else:
                 continue
-        elif regime == "range" and prev.close < vwap <= last.close and rv >= 1.1:
+        elif regime == "range" and prev.close < previous_vwap and last.close >= vwap and rv >= 1.1:
             name = "vwap-reclaim"
         else:
             continue

@@ -19,7 +19,7 @@ Review third-party code before installing it. See [Upstox's official Codex instr
 
 ## Upgrading after the risk tests
 
-The [risk test report](RISK_TESTS.md) describes the revised controls. Version `nse-5m-v2` requires a new backtest report and new forward evidence. Do not erase old ledgers. Finish or reconcile open positions before upgrading a running system. A reported `reconciliation_required` means quantities may be out of date or a request is unresolved. Compare the last confirmed snapshot with Upstox before intervening.
+The [risk test report](RISK_TESTS.md) describes the revised controls. The [strategy audit](STRATEGY_AUDIT.md) explains the VWAP and market boundary fixes. Version `nse-5m-v3` requires a new backtest report and new forward evidence. Do not erase old ledgers. Finish or reconcile open positions before upgrading a running system. A reported `reconciliation_required` means quantities may be out of date or a request is unresolved. Compare the last confirmed snapshot with Upstox before intervening.
 
 ## Broker and machine checklist
 

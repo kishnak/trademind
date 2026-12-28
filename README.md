@@ -4,6 +4,8 @@ TradeMind is a Python intraday trading system for a small watchlist of liquid NS
 
 **Status · Research and paper testing.** The order adapter can move real money when explicitly armed. Tests use artificial prices and mocked broker responses. No verified broker session, live performance or profitable strategy is claimed. The default commands do not trade. Never send a key, token, PIN or OTP in chat or commit it to Git.
 
+**Historical replay** — The [63-session setup audit](docs/STRATEGY_AUDIT.md) found a ₹61.76 net loss in the ₹3,000 exploratory simulation. The normal selector approved zero trades. The separate ML experiment found no actionable advantage. Live entry remains unqualified.
+
 Read the [risk test report](docs/RISK_TESTS.md) for the failure cases, reproducible stress checks and a simulated gap that exceeded the daily loss trigger.
 
 ## Run the offline example

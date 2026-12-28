@@ -1,0 +1,382 @@
+{
+  "version": "nse-5m-v3",
+  "first": "2025-07-01",
+  "last": "2025-09-30",
+  "sessions": 63,
+  "regime_scans": {
+    "weak or unclear": 2508,
+    "range": 961,
+    "uptrend": 374
+  },
+  "candidate_signals": {
+    "vwap-reclaim": 73,
+    "momentum": 80,
+    "opening-breakout": 12
+  },
+  "candidate_stocks": {
+    "NSE_EQ|INE009A01021": 33,
+    "NSE_EQ|INE062A01020": 36,
+    "NSE_EQ|INE002A01018": 42,
+    "NSE_EQ|INE040A01034": 27,
+    "NSE_EQ|INE467B01029": 27
+  },
+  "runs": {
+    "3000.00": {
+      "exploratory": {
+        "trades": 19,
+        "wins": 1,
+        "active_days": 17,
+        "net": -61.76,
+        "before_fees": -9.45,
+        "fees": 52.31,
+        "exits": {
+          "time limit": 16,
+          "session cutoff": 2,
+          "stop": 1
+        },
+        "symbols": {
+          "NSE_EQ|INE062A01020": 14,
+          "NSE_EQ|INE040A01034": 5
+        },
+        "drawdown_pct": 2.059,
+        "drawdown_lock_on": null,
+        "skips": {
+          "insufficient unleveraged cash, depth or loss budget": 120,
+          "duplicate symbol or daily attempt limit": 22,
+          "position or sector cap": 4
+        },
+        "contribution": {
+          "opening-breakout": {
+            "trades": 2,
+            "wins": 0,
+            "active_days": 2,
+            "net": -7.81,
+            "before_fees": -1.6,
+            "fees": 6.21,
+            "exits": {
+              "time limit": 2
+            },
+            "symbols": {
+              "NSE_EQ|INE040A01034": 2
+            }
+          },
+          "momentum": {
+            "trades": 8,
+            "wins": 1,
+            "active_days": 7,
+            "net": -18.21,
+            "before_fees": 3.45,
+            "fees": 21.66,
+            "exits": {
+              "session cutoff": 2,
+              "time limit": 6
+            },
+            "symbols": {
+              "NSE_EQ|INE062A01020": 7,
+              "NSE_EQ|INE040A01034": 1
+            }
+          },
+          "vwap-reclaim": {
+            "trades": 9,
+            "wins": 0,
+            "active_days": 9,
+            "net": -35.74,
+            "before_fees": -11.3,
+            "fees": 24.44,
+            "exits": {
+              "time limit": 8,
+              "stop": 1
+            },
+            "symbols": {
+              "NSE_EQ|INE062A01020": 7,
+              "NSE_EQ|INE040A01034": 2
+            }
+          }
+        }
+      },
+      "forward": {
+        "initial": "3000.00",
+        "final": "3000.00",
+        "trades": 0,
+        "net": "0.00",
+        "winning_trades": 0,
+        "net_per_trade": null,
+        "profit_factor": null,
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false
+      },
+      "ever_eligible": [],
+      "final_model": {},
+      "isolated": {
+        "opening-breakout": {
+          "trades": 2,
+          "wins": 0,
+          "active_days": 2,
+          "net": -7.81,
+          "before_fees": -1.6,
+          "fees": 6.21,
+          "exits": {
+            "time limit": 2
+          },
+          "symbols": {
+            "NSE_EQ|INE040A01034": 2
+          },
+          "drawdown_pct": 0.26,
+          "drawdown_lock_on": null,
+          "skips": {
+            "insufficient unleveraged cash, depth or loss budget": 10
+          }
+        },
+        "momentum": {
+          "trades": 9,
+          "wins": 1,
+          "active_days": 8,
+          "net": -21.89,
+          "before_fees": 2.35,
+          "fees": 24.24,
+          "exits": {
+            "session cutoff": 2,
+            "time limit": 7
+          },
+          "symbols": {
+            "NSE_EQ|INE062A01020": 8,
+            "NSE_EQ|INE040A01034": 1
+          },
+          "drawdown_pct": 0.984,
+          "drawdown_lock_on": null,
+          "skips": {
+            "insufficient unleveraged cash, depth or loss budget": 55,
+            "duplicate symbol or daily attempt limit": 13,
+            "position or sector cap": 3
+          }
+        },
+        "vwap-reclaim": {
+          "trades": 11,
+          "wins": 0,
+          "active_days": 11,
+          "net": -42.7,
+          "before_fees": -13.0,
+          "fees": 29.7,
+          "exits": {
+            "time limit": 9,
+            "session cutoff": 1,
+            "stop": 1
+          },
+          "symbols": {
+            "NSE_EQ|INE062A01020": 9,
+            "NSE_EQ|INE040A01034": 2
+          },
+          "drawdown_pct": 1.423,
+          "drawdown_lock_on": null,
+          "skips": {
+            "insufficient unleveraged cash, depth or loss budget": 55,
+            "duplicate symbol or daily attempt limit": 6,
+            "position or sector cap": 1
+          }
+        }
+      },
+      "ml_diagnostic": {
+        "split": "2025-09-01",
+        "train": 21,
+        "test": 23,
+        "train_days": 9,
+        "test_days": 8,
+        "mae_bp": 16.802,
+        "mean_baseline_mae_bp": 17.565,
+        "predicted_positive": 0,
+        "observed_positive": 1,
+        "true_positive": 0,
+        "observed_mean_bp": -46.198
+      }
+    },
+    "30000.00": {
+      "exploratory": {
+        "trades": 44,
+        "wins": 1,
+        "active_days": 22,
+        "net": -1792.84,
+        "before_fees": -490.4,
+        "fees": 1302.44,
+        "exits": {
+          "time limit": 39,
+          "session cutoff": 2,
+          "stop": 3
+        },
+        "symbols": {
+          "NSE_EQ|INE009A01021": 10,
+          "NSE_EQ|INE062A01020": 8,
+          "NSE_EQ|INE002A01018": 9,
+          "NSE_EQ|INE040A01034": 9,
+          "NSE_EQ|INE467B01029": 8
+        },
+        "drawdown_pct": 5.978,
+        "drawdown_lock_on": null,
+        "skips": {
+          "duplicate symbol or daily attempt limit": 39,
+          "position or sector cap": 7,
+          "insufficient unleveraged cash, depth or loss budget": 75
+        },
+        "contribution": {
+          "opening-breakout": {
+            "trades": 1,
+            "wins": 0,
+            "active_days": 1,
+            "net": -50.34,
+            "before_fees": -17.5,
+            "fees": 32.84,
+            "exits": {
+              "time limit": 1
+            },
+            "symbols": {
+              "NSE_EQ|INE009A01021": 1
+            }
+          },
+          "momentum": {
+            "trades": 18,
+            "wins": 1,
+            "active_days": 11,
+            "net": -586.4,
+            "before_fees": -112.7,
+            "fees": 473.7,
+            "exits": {
+              "time limit": 16,
+              "session cutoff": 1,
+              "stop": 1
+            },
+            "symbols": {
+              "NSE_EQ|INE002A01018": 7,
+              "NSE_EQ|INE040A01034": 4,
+              "NSE_EQ|INE467B01029": 2,
+              "NSE_EQ|INE062A01020": 3,
+              "NSE_EQ|INE009A01021": 2
+            }
+          },
+          "vwap-reclaim": {
+            "trades": 25,
+            "wins": 0,
+            "active_days": 14,
+            "net": -1156.1,
+            "before_fees": -360.2,
+            "fees": 795.9,
+            "exits": {
+              "time limit": 22,
+              "stop": 2,
+              "session cutoff": 1
+            },
+            "symbols": {
+              "NSE_EQ|INE009A01021": 7,
+              "NSE_EQ|INE062A01020": 5,
+              "NSE_EQ|INE040A01034": 5,
+              "NSE_EQ|INE467B01029": 6,
+              "NSE_EQ|INE002A01018": 2
+            }
+          }
+        }
+      },
+      "forward": {
+        "initial": "30000.00",
+        "final": "30000.00",
+        "trades": 0,
+        "net": "0.00",
+        "winning_trades": 0,
+        "net_per_trade": null,
+        "profit_factor": null,
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false
+      },
+      "ever_eligible": [],
+      "final_model": {},
+      "isolated": {
+        "opening-breakout": {
+          "trades": 12,
+          "wins": 2,
+          "active_days": 10,
+          "net": -557.05,
+          "before_fees": -128.7,
+          "fees": 428.35,
+          "exits": {
+            "time limit": 10,
+            "target": 1,
+            "stop": 1
+          },
+          "symbols": {
+            "NSE_EQ|INE002A01018": 5,
+            "NSE_EQ|INE009A01021": 4,
+            "NSE_EQ|INE467B01029": 1,
+            "NSE_EQ|INE040A01034": 2
+          },
+          "drawdown_pct": 1.857,
+          "drawdown_lock_on": null,
+          "skips": {}
+        },
+        "momentum": {
+          "trades": 36,
+          "wins": 3,
+          "active_days": 19,
+          "net": -1581.15,
+          "before_fees": -338.1,
+          "fees": 1243.05,
+          "exits": {
+            "time limit": 31,
+            "session cutoff": 2,
+            "stop": 3
+          },
+          "symbols": {
+            "NSE_EQ|INE002A01018": 11,
+            "NSE_EQ|INE040A01034": 5,
+            "NSE_EQ|INE467B01029": 4,
+            "NSE_EQ|INE062A01020": 8,
+            "NSE_EQ|INE009A01021": 8
+          },
+          "drawdown_pct": 5.474,
+          "drawdown_lock_on": null,
+          "skips": {
+            "position or sector cap": 7,
+            "duplicate symbol or daily attempt limit": 37
+          }
+        },
+        "vwap-reclaim": {
+          "trades": 42,
+          "wins": 1,
+          "active_days": 24,
+          "net": -1799.06,
+          "before_fees": -460.9,
+          "fees": 1338.16,
+          "exits": {
+            "time limit": 36,
+            "stop": 3,
+            "session cutoff": 2,
+            "target": 1
+          },
+          "symbols": {
+            "NSE_EQ|INE009A01021": 10,
+            "NSE_EQ|INE062A01020": 8,
+            "NSE_EQ|INE040A01034": 8,
+            "NSE_EQ|INE467B01029": 10,
+            "NSE_EQ|INE002A01018": 6
+          },
+          "drawdown_pct": 5.997,
+          "drawdown_lock_on": null,
+          "skips": {
+            "duplicate symbol or daily attempt limit": 18,
+            "position or sector cap": 4,
+            "insufficient unleveraged cash, depth or loss budget": 9
+          }
+        }
+      },
+      "ml_diagnostic": {
+        "split": "2025-09-01",
+        "train": 107,
+        "test": 58,
+        "train_days": 24,
+        "test_days": 16,
+        "mae_bp": 17.458,
+        "mean_baseline_mae_bp": 16.608,
+        "predicted_positive": 0,
+        "observed_positive": 1,
+        "true_positive": 0,
+        "observed_mean_bp": -48.539
+      }
+    }
+  }
+}
