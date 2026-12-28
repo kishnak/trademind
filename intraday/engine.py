@@ -1,11 +1,15 @@
 """Single-writer order state machine shared by replay, forward paper and Upstox."""
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timedelta
 from uuid import uuid4
 
 from .book import NotSubmitted, Order, Trade, Unsafe
 from .limits import SLIP_BP, size, stop_limit, update_guard
 from .market import FLAT, floor_tick
+
+
+class DeferredExit(Unsafe):
+    """This symbol needs another observation. The account snapshot is consistent."""
 
 
 class Engine:
@@ -20,25 +24,50 @@ class Engine:
             self.journal.save("halt")
 
     def sync(self):
-        """Order book totals and broker net quantities must independently agree."""
-        book = self.book
-        rows, positions = self.broker.snapshot(book)
-        expected = {o.tag for t in book.trades for o in t.orders}
-        if len(rows) != len(expected) or {r["tag"] for r in rows} != expected:
+        """Stage every observation before changing any confirmed quantity or cash."""
+        try:
+            pending = self._validated_snapshot()
+        except Exception:
+            if not self.book.unreconciled:
+                self.book.unreconciled = True
+                self.book.halt = self.book.halt or "reconciliation required"
+                self.journal.save("unconfirmed broker state")
+            raise
+        if pending or self.book.unreconciled:
+            for original, observed in pending:
+                # _submit and _cancel retain references to these exact orders.
+                original.oid = observed.oid
+                original.status = observed.status
+                original.filled = observed.filled
+                original.amount = observed.amount
+            self.book.unreconciled = False
+            self.journal.save("broker update")
+
+    def _validated_snapshot(self):
+        rows, positions = self.broker.snapshot(self.book)
+        orders = [o for t in self.book.trades for o in t.orders]
+        by_tag = {row["tag"]: row for row in rows}
+        if (len(rows) != len(orders) or len(by_tag) != len(rows)
+                or set(by_tag) != {o.tag for o in orders}):
             raise Unsafe("Unknown or missing orders; do not retry")
         if len({r["order_id"] for r in rows}) != len(rows):
             raise Unsafe("Ambiguous broker order IDs")
-        by_tag = {r["tag"]: r for r in rows}
-        before = [asdict(o) for t in book.trades for o in t.orders]
-        for t in book.trades:
-            for o in t.orders:
-                o.observe(by_tag[o.tag], t.key)
-            if t.qty < 0 or len(t.working) > 1:
+        changes, projected = [], {}
+        for trade in self.book.trades:
+            preview = replace(trade, orders=[])
+            for order in trade.orders:
+                observed = replace(order)
+                observed.observe(by_tag[order.tag], trade.key)
+                preview.orders.append(observed)
+                if observed != order:
+                    changes.append((order, observed))
+            if preview.qty < 0 or len(preview.working) > 1:
                 raise Unsafe("Short or overlapping order detected")
-        if book.positions != positions:
+            if preview.qty:
+                projected[trade.key] = preview.qty
+        if projected != positions or any(type(q) is not int or q <= 0 for q in positions.values()):
             raise Unsafe("Position mismatch. Reconcile broker activity.")
-        if before != [asdict(o) for t in book.trades for o in t.orders]:
-            self.journal.save("broker update")
+        return changes
 
     def _submit(self, t, kind, qty, price, trigger=0):
         if t.working or qty <= 0 or price <= 0 or (kind != "entry" and qty != t.qty):
@@ -71,7 +100,12 @@ class Engine:
         if not o.cancelling:
             o.cancelling = True
             self.journal.save("cancel requested")
-            self.broker.cancel(o)
+            try:
+                self.broker.cancel(o)
+            except NotSubmitted:
+                o.cancelling = False
+                self.journal.save("cancel not submitted")
+                raise DeferredExit("Local refusal. Stop cancellation was not sent.") from None
         self.sync()
         # The stop may have filled during the cancellation race.
         return o.done
@@ -123,15 +157,20 @@ class Engine:
         if not fresh:
             if not t.working and t.orders[-1].status != "rejected":
                 self._protect(t)
-            raise Unsafe("Cannot flatten without a fresh bid. Check position now.")
+            raise DeferredExit("Cannot flatten without a fresh bid. Check position now.")
         attempts = sum(o.kind == "exit" for o in t.orders)
         if attempts >= 2:
-            raise Unsafe("Unfilled exit limit reached. Manual intervention required.")
+            raise DeferredExit("Unfilled exit limit reached. Manual intervention required.")
+        limit = floor_tick(quote.bid * (10000 - SLIP_BP) // 10000, t.tick)
+        if limit <= 0:
+            raise DeferredExit("No valid tick for exit. Check position now.")
+        if (t.working and not t.working[0].cancelling and self.book.mode == "live"
+                and not self.broker.exit_ready(t.key, limit)):
+            raise DeferredExit("Current bid cannot support exit. Leaving stop in place.")
         if t.working and not self._cancel(t, t.working[0]):
-            raise Unsafe("Cancel not confirmed")
+            raise DeferredExit("Cancel not confirmed")
         if not t.qty:
             return
-        limit = floor_tick(quote.bid * (10000 - SLIP_BP) // 10000, t.tick)
         try:
             o = self._submit(t, "exit", t.qty, limit)
         except NotSubmitted:
@@ -142,6 +181,8 @@ class Engine:
             self.halt("exit incomplete")
             if o.done:
                 self._protect(t)
+                if t.working:
+                    raise DeferredExit("Residual position after exit. Check broker now.")
             raise Unsafe("Residual position after exit. Check broker now.")
 
     def _mark(self, now, quotes):
@@ -167,14 +208,36 @@ class Engine:
             self.broker.advance(self.book, quotes, now)
             self.sync()
             self._mark(now, quotes)
+            deferred = None
             for t in self.book.trades:
-                self._manage(t, now, quotes.get(t.key))
+                try:
+                    self._manage(t, now, quotes.get(t.key))
+                except DeferredExit as exc:
+                    # An illiquid first stock must not strand a second, sellable one.
+                    # Transport errors and inconsistent snapshots still stop all writes.
+                    self.halt("exit deferred")
+                    deferred = deferred or exc
             self._mark(now, quotes)
+            if deferred:
+                raise deferred
             if now.time() >= FLAT and self.book.positions:
                 raise Unsafe("Not flat at cutoff")
         except Exception:
             self.halt("reconciliation required")
             raise
+
+    def _can_add(self, now, quotes):
+        self._mark(now, quotes)
+        if self.book.halt or self.book.unreconciled:
+            return False
+        for trade in self.book.trades:
+            if not trade.qty:
+                continue
+            if (not trade.stop < quotes[trade.key].bid < trade.target
+                    or now - datetime.fromisoformat(trade.since) >= timedelta(minutes=45)
+                    or any(o.filled for o in trade.working)):
+                return False
+        return True
 
     def enter(self, now, stocks, quotes, ideas, decision_time):
         """Consume each complete ranked cross-section once, even across crashes."""
@@ -189,11 +252,19 @@ class Engine:
         self.journal.save("ranked scan", dict(at=scan, ideas=[asdict(i) for i in ideas]))
         try:
             for idea in ideas:
-                if self.book.halt:
+                if not self._can_add(now, quotes):
                     break
                 st = stocks[idea.key]
+                cash = self.broker.available(self.book)
+                if self.book.mode == "live":
+                    # An earlier stop can fill, or the portfolio can breach its limit,
+                    # while a scan or funds request is in flight.
+                    self.sync()
+                    now, quotes = self.broker.entry_view()
+                    if not 0 <= (now - decision_time).total_seconds() <= 55 or not self._can_add(now, quotes):
+                        break
                 quote = quotes.get(st.key)
-                plan, reason = size(self.book, idea, st, quote, now, self.broker.available(self.book))
+                plan, reason = size(self.book, idea, st, quote, now, cash)
                 if not plan:
                     self.journal.save("skip", dict(key=st.key, reason=reason))
                     continue
@@ -214,6 +285,7 @@ class Paper:
             raise Unsafe("Paper cannot attach to a real ledger")
         self.mode = book.mode
         self.rows = {}
+        self.depth = {}
         for t in book.trades:
             for o in t.orders:
                 if not o.oid or (not o.done and (o.kind != "stop" or o.cancelling)):
@@ -230,9 +302,21 @@ class Paper:
                     price=o.price / 100, trigger_price=o.trigger / 100,
                     average_price=amount / filled / 100 if filled else 0)
 
+    def _sell(self, t, o):
+        # At most the visible size on this tick. A stop and the following IOC
+        # must not consume the same liquidity twice.
+        stamp, bid, left = self.depth.get(t.key, (None, 0, 0))
+        units = min(o.qty-o.filled, left) if bid >= o.price else 0
+        self.depth[t.key] = stamp, bid, left-units
+        filled = o.filled+units
+        status = "complete" if filled == o.qty else ("open" if o.kind == "stop" else "cancelled")
+        return self._row(t, o, status, filled, o.amount+units*o.price)
+
     def place(self, t, o):
         if o.kind == "stop":
             row = self._row(t, o, "trigger pending", 0, 0)
+        elif o.kind == "exit":
+            row = self._sell(t, o)
         else:
             row = self._row(t, o, "complete", o.qty, o.price * o.qty)
         self.rows[o.tag] = row
@@ -241,16 +325,18 @@ class Paper:
     def advance(self, book, quotes, now):
         if not book.trades:
             self.rows.clear()
+        for k, q in quotes.items():
+            if q.fresh(now):
+                prev = self.depth.get(k)
+                left = min(q.size, prev[2]) if prev and prev[:2] == (q.at, q.bid) else q.size
+                self.depth[k] = q.at, q.bid, left
         for t in book.trades:
             q = quotes.get(t.key)
             if not q or not q.fresh(now):
                 continue
             for o in t.working:
-                if o.kind == "stop" and q.bid <= o.trigger:
-                    if q.bid >= o.price:
-                        self.rows[o.tag] = self._row(t, o, "complete", o.qty, o.qty * o.price)
-                    else:
-                        self.rows[o.tag]["status"] = "open"  # gap through the limit
+                if o.kind == "stop" and (q.bid <= o.trigger or o.status == "open"):
+                    self.rows[o.tag] = self._sell(t, o)
 
     def cancel(self, o):
         self.rows[o.tag]["status"] = "cancelled"

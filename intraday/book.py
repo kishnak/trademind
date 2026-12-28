@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from decimal import Decimal
+from math import isfinite
 from pathlib import Path
 from typing import Optional
 import fcntl
@@ -46,7 +47,8 @@ class Order:
         status = str(row["status"]).strip().lower()
         filled = row["filled_quantity"]
         side = "BUY" if self.kind == "entry" else "SELL"
-        if (not oid or (self.oid and self.oid != oid) or row["tag"] != self.tag
+        if (not isinstance(oid, str) or not oid or (self.oid and self.oid != oid)
+                or row["tag"] != self.tag or type(row["quantity"]) is not int
                 or row["instrument_token"] != key or row["product"] != "I"
                 or row["quantity"] != self.qty or row["transaction_type"] != side
                 or row["validity"] != ("DAY" if self.kind == "stop" else "IOC")
@@ -56,6 +58,8 @@ class Order:
                 or paise(row.get("trigger_price") or 0) != self.trigger
                 or type(filled) is not int or not self.filled <= filled <= self.qty
                 or (status == "complete" and filled != self.qty)
+                or (status == "rejected" and filled)
+                or (status == "trigger pending" and (self.kind != "stop" or filled))
                 or (self.done and (status != self.status or filled != self.filled))):
             raise Unsafe("Order identity, status or quantity mismatch")
         amount = paise(Decimal(str(row["average_price"])) * filled) if filled else 0
@@ -114,18 +118,24 @@ class Book:
     last_scan: str = ""
     proof: str = ""
     scans: int = 0
+    unreconciled: bool = False
 
     @classmethod
     def create(cls, mode, account, capital):
-        if mode not in ("paper", "replay", "live") or capital <= 0 or not account:
+        if (mode not in ("paper", "replay", "live") or type(capital) is not int
+                or capital <= 0 or not account):
             raise ValueError("Invalid account or capital")
         return cls(mode, account, capital, capital, capital)
 
     def advance(self, today):
         if self.day == today:
             return
-        if today < self.day or any(t.qty or t.working for t in self.trades):
+        if self.unreconciled or today < self.day or any(t.qty or t.working for t in self.trades):
             raise Unsafe("Unresolved prior session or clock rollback. Check broker immediately.")
+        if self.day:
+            # A process can die after saving its last fill but before its last mark.
+            from .limits import update_guard
+            update_guard(self, {})
         self.start = self.cash
         self.trades = []
         self.last_scan = ""
@@ -148,6 +158,8 @@ class Book:
     def summary(self):
         return dict(mode=self.mode, session=self.day, free_cash=rupees(self.cash),
                     open_qty=self.positions, halt=self.halt, peak=rupees(self.peak),
+                    reconciliation_required=self.unreconciled or any(
+                        o.status == "intent" or o.cancelling for t in self.trades for o in t.working),
                     max_drawdown_pct=round(self.max_drawdown * 100, 3),
                     working=[o.tag for t in self.trades for o in t.working],
                     closed_net=rupees(sum(t.flow for t in self.trades if not t.qty and not t.working)))
@@ -159,17 +171,44 @@ class Book:
             trade["orders"] = [Order(**o) for o in trade["orders"]]
         data["trades"] = [Trade(**t) for t in data["trades"]]
         book = cls(**data)
-        if (book.capital <= 0 or book.peak < book.capital or book.start < 0
-                or book.start > book.peak or book.cash < 0 or book.scans < 0
-                or (book.drawdown_lock and not book.halt)
-                or len({t.key for t in book.trades}) != len(book.trades)
-                or any(t.qty < 0 or t.tick <= 0 or t.stop <= 0 or len(t.working) > 1
-                       or not t.orders or t.orders[0].kind != "entry" for t in book.trades)
-                or any(o.kind not in ("entry", "exit", "stop") or o.qty < 1
-                       or not 0 <= o.filled <= o.qty or o.amount < 0
-                       for t in book.trades for o in t.orders)):
-            raise Unsafe("Inconsistent ledger. Reconcile manually.")
+        book.validate()
         return book
+
+    def validate(self):
+        """Reject an incoherent snapshot even if the SQLite file is intact."""
+        from .limits import DRAWDOWN_BP, MAX_DAILY, MAX_POSITIONS
+
+        if (any(type(x) is not int for x in (self.capital, self.peak, self.start, self.scans))
+                or self.capital <= 0 or self.peak < self.capital or not 0 <= self.start <= self.peak
+                or self.scans < 0 or type(self.drawdown_lock) is not bool
+                or type(self.unreconciled) is not bool
+                or type(self.max_drawdown) not in (int, float) or not isfinite(self.max_drawdown)
+                or not 0 <= self.max_drawdown <= 1
+                or (self.max_drawdown >= DRAWDOWN_BP / 10000 and not self.drawdown_lock)
+                or ((self.drawdown_lock or self.unreconciled) and not self.halt)):
+            raise Unsafe("Inconsistent ledger balances or locks. Reconcile manually.")
+
+        if len(self.trades) > MAX_DAILY or len({t.key for t in self.trades}) != len(self.trades):
+            raise Unsafe("Inconsistent daily entries. Reconcile manually.")
+        tags = set()
+        for t in self.trades:
+            if (not t.orders or t.orders[0].kind != "entry"
+                    or any(o.kind == "entry" for o in t.orders[1:])
+                    or any(type(x) is not int or x <= 0 for x in (t.tick, t.stop, t.target))
+                    or t.stop >= t.target or len(t.working) > 1):
+                raise Unsafe("Inconsistent trade. Reconcile manually.")
+            for o in t.orders:
+                if (any(type(x) is not int for x in (o.qty, o.filled, o.amount, o.price, o.trigger))
+                        or not o.tag or o.tag in tags or o.kind not in ("entry", "exit", "stop")
+                        or o.price <= 0 or o.qty < 1 or not 0 <= o.filled <= o.qty or o.amount < 0
+                        or (o.status == "complete" and o.filled != o.qty)
+                        or (o.filled == 0) != (o.amount == 0)):
+                    raise Unsafe("Inconsistent order. Reconcile manually.")
+                tags.add(o.tag)
+            if t.qty < 0:
+                raise Unsafe("Negative position. Reconcile manually.")
+        if self.cash < 0 or len(self.positions) > MAX_POSITIONS:
+            raise Unsafe("Invalid exposure. Reconcile manually.")
 
 
 class Journal:

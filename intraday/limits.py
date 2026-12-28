@@ -42,11 +42,14 @@ def update_guard(book, prices):
 
 
 def size(book, idea, stock, quote, now, broker_cash):
-    if book.halt or not FIRST <= now.time() < CUTOFF or book.day != now.date().isoformat():
+    if (book.halt or book.unreconciled or now.weekday() >= 5 or not FIRST <= now.time() < CUTOFF
+            or book.day != now.date().isoformat()):
         return None, "halt or entry cutoff"
+    if any(type(v) is not int or v <= 0 for v in (broker_cash, idea.distance, idea.reference)):
+        return None, "invalid cash or plan"
     if not quote or not quote.liquid(now):
         return None, "stale or wide spread"
-    if (idea.key != stock.key or idea.distance <= 0 or idea.reference <= 0
+    if (idea.key != stock.key
             or abs(quote.ask - idea.reference) * 10000 > idea.reference * 30):
         return None, "invalid plan or price moved"
     if any(t.key == stock.key for t in book.trades) or len(book.trades) >= MAX_DAILY:

@@ -130,7 +130,8 @@ class Quote:
     size: int
 
     def fresh(self, now):
-        return (0 < self.bid <= self.ask and self.size > 0
+        return (all(type(x) is int for x in (self.bid, self.ask, self.size))
+                and 0 < self.bid <= self.ask and self.size > 0
                 and 0 <= (now - self.at).total_seconds() <= 10)
 
     def liquid(self, now):

@@ -94,7 +94,11 @@ def paper_gate(path, proof, capital, today, model):
         recent = list(sessions.values())[-20:]
         if (proof == "exploration" or len(recent) < 20 or not model
                 or any(not x or x["proof"] != proof or x["capital"] != capital or x["halt"]
-                       or x["scans"] < 55 or x["day"] >= str(today) for x in recent)
+                       or any(type(x[k]) is not int for k in ("scans", "trades", "pnl"))
+                       or not 55 <= x["scans"] <= 61 or not 0 <= x["trades"] <= 4
+                       or any(type(v) is not int for v in x["setups"].values())
+                       or sum(x["setups"].values()) != x["pnl"]
+                       or x["day"] >= str(today) for x in recent)
                 or sum(x["trades"] for x in recent) < 20
                 or sum(x["pnl"] for x in recent) <= 0
                 or any(sum(x["setups"].get(name, 0) for x in recent) <= 0 for name in model)):
@@ -194,7 +198,10 @@ def _loop(engine, api, stream, pool, stocks, model, today, proof):
                 current = stream.snapshot()
                 if not any(q.fresh(now) for q in current.values()):
                     raise Unsafe("No fresh market depth")
-                if not HALT.exists():
+                if any(k not in current or not current[k].fresh(now) for k in stocks):
+                    # Keep monitoring exits, but never count a partial feed as evidence.
+                    engine.journal.save("incomplete depth", dict(at=str(next_scan)))
+                elif not HALT.exists():
                     engine.enter(now, stocks, current, eligible, next_scan)
             end = now.replace(minute=now.minute // 5 * 5, second=0, microsecond=0)
             if (future is None and FIRST <= end.time() < CUTOFF and 3 <= (now-end).seconds <= 35

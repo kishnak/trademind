@@ -5,7 +5,7 @@ from math import ceil
 
 from .market import BAR, BENCH, FIRST, CUTOFF, OPEN, ceil_tick
 
-VERSION = "nse-5m-v1"
+VERSION = "nse-5m-v2"
 
 
 @dataclass(frozen=True)

@@ -31,7 +31,7 @@ class APIClient:
         self.timers = defaultdict(deque)
         self.lock = threading.Lock()
 
-    def _reserve(self, action):
+    def _reserve(self, action, required=1):
         # Deliberately leave capacity below the broker's combined order limits.
         with self.lock:
             t = time.monotonic()
@@ -39,15 +39,22 @@ class APIClient:
             while times and t - times[0] >= 1800:
                 times.popleft()
             for window, limit in ((1, 5 if action else 15), (60, 200), (1800, 1750)):
-                if len(times) >= limit and t - times[-limit] < window:
-                    raise Unsafe("Local API budget reached")
+                threshold = limit - required + 1
+                if len(times) >= threshold and t - times[-threshold] < window:
+                    error = NotSubmitted if action else Unsafe
+                    raise error("Local API budget reached")
             times.append(t)
 
     def _call(self, path, method="GET", payload=None):
         action = method != "GET"
         if action and not self.trading:
             raise NotSubmitted("Read-only client")
-        self._reserve(action)
+        # A single writer leaves room for protection after a buy, or for an
+        # exit and replacement stop after a cancel. Local refusal sent nothing.
+        required = 3 if method == "DELETE" else 1
+        if method == "POST" and (payload or {}).get("transaction_type") == "BUY":
+            required = 2
+        self._reserve(action, required)
         host = HFT if action else API
         if action and (method, path.split("?")[0]) not in {
                 ("POST", "/v3/order/place"), ("DELETE", "/v3/order/cancel")}:
@@ -111,6 +118,7 @@ class Stream:
         self.stocks = stocks
         self.lock = threading.Lock()
         self.quotes = {}
+        self.market_closed = False
 
     def clear(self, *_):
         with self.lock:
@@ -119,8 +127,13 @@ class Stream:
     def message(self, msg):
         try:
             if "marketInfo" in msg:
-                if msg["marketInfo"].get("segmentStatus", {}).get("NSE_EQ") != "NORMAL_OPEN":
-                    self.clear()
+                status = msg["marketInfo"].get("segmentStatus", {}).get("NSE_EQ")
+                with self.lock:
+                    self.market_closed = status != "NORMAL_OPEN"
+                    if self.market_closed:
+                        self.quotes.clear()
+                return
+            if self.market_closed:
                 return
             for k, value in msg.get("feeds", {}).items():
                 if k not in self.stocks:
@@ -253,6 +266,14 @@ class Live:
             raise Unsafe("Outside authorised session")
         return now
 
+    def entry_view(self):
+        return self._window(), self.stream.snapshot()
+
+    def exit_ready(self, key, price):
+        now = self._window()
+        q = self.stream.snapshot().get(key)
+        return bool(q and q.fresh(now) and q.bid >= price)
+
     def place(self, t, o):
         try:
             now = self._window()
@@ -262,13 +283,14 @@ class Live:
             raise NotSubmitted("Not allowlisted")
         if o.kind == "exit":
             q = self.stream.snapshot().get(t.key)
-            if not q or not q.fresh(now):
-                raise NotSubmitted("No fresh bid at exit submission")
+            if not q or not q.fresh(now) or q.bid < o.price:
+                raise NotSubmitted("No executable bid at exit submission")
         if o.kind == "entry":
             q = self.stream.snapshot().get(t.key)
             if (self.halt_file.exists() or not FIRST <= now.time() < CUTOFF or not q
                     or not q.liquid(now) or q.ask > o.price or q.bid <= t.stop
-                    or q.size < o.qty or now - datetime.fromisoformat(t.since) > timedelta(seconds=10)):
+                    or q.size < o.qty
+                    or not 0 <= (now - datetime.fromisoformat(t.since)).total_seconds() <= 10):
                 raise NotSubmitted("Pre-send market or safety check failed")
         ids = self.api._call("/v3/order/place", "POST", order_payload(t, o))["order_ids"]
         if not isinstance(ids, list) or len(ids) != 1 or not isinstance(ids[0], str):
@@ -298,11 +320,13 @@ class Live:
                 time.sleep(.25)
         positions = {}
         for p in self.api.get("/v2/portfolio/short-term-positions"):
-            if not p["quantity"]:
+            if type(p["quantity"]) is not int or p["overnight_quantity"] != 0:
+                raise Unsafe("Unconfirmed or overnight account exposure")
+            if p["quantity"] == 0:
                 continue
             k = p["instrument_token"]
             if (p["product"] != "I" or k not in self.stocks or k in positions
-                    or p["quantity"] < 0 or p["overnight_quantity"] != 0):
+                    or p["quantity"] < 0):
                 raise Unsafe("Unexpected account exposure")
             positions[k] = p["quantity"]
         return rows, positions

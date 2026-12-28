@@ -101,3 +101,14 @@ class Session(unittest.TestCase):
             self.supervise()
         self.assertTrue(read_book(self.path).halt)
         self.assertEqual(self.log.db.execute("SELECT COUNT(*) FROM events WHERE event='paper finish'").fetchone()[0], 0)
+
+    def test_fragmentary_feed_cannot_accumulate_paper_evidence(self):
+        def one_symbol():
+            q = self.snapshot()
+            key = next(iter(q))
+            return {key: q[key]}
+        self.stream.snapshot.side_effect = one_symbol
+        self.supervise()
+        book = read_book(self.path)
+        self.assertEqual(book.scans, 0)
+        self.assertFalse(book.trades)

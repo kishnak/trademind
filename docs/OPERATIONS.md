@@ -17,6 +17,10 @@ Review third-party code before installing it. See [Upstox's official Codex instr
 
 **TradeMind supervisor.** For automated entries and exits within a session, a separate Python process runs the strategy and risk checks. You approve the account for the session in a terminal. The process can then submit orders without further prompts. It does not use Codex to decide each trade. Do not run a second bot, manual trading workflow or another account session against the same positions.
 
+## Upgrading after the risk tests
+
+The [risk test report](RISK_TESTS.md) describes the revised controls. Version `nse-5m-v2` requires a new backtest report and new forward evidence. Do not erase old ledgers. Finish or reconcile open positions before upgrading a running system. A reported `reconciliation_required` means quantities may be out of date or a request is unresolved. Compare the last confirmed snapshot with Upstox before intervening.
+
 ## Broker and machine checklist
 
 1. Use an active Upstox account with NSE and intraday product `I` enabled. Confirm current retail algorithmic trading eligibility, account permissions, applicable tagging and rate limits with Upstox. Verify the broker allows the planned LIMIT IOC and SL DAY orders for the chosen equities.
@@ -44,7 +48,7 @@ V6 reads environment variables from the process that starts it. `.env.example` d
 - Decisions use a common prefix of completed candles. Simulated entries use the next bar open with a one-tick spread allowance on each side and a price tolerance. Replay handles a stop before a target if both fall inside the same bar. An opening gap can pass the stop limit. Actual queue priority, intrabar tick order, partial fills, market impact, limit circuits and real costs remain uncertain.
 - Review the `daily`, `exploratory`, `forward`, `forward_by_setup` and `model` fields in the report. Compare trade count, expectancy, maximum drawdown, profit factor, setup concentration and sensitivity to larger fees and worse prices. Reconcile the 16 basis point per-side estimate against broker contract notes. Account balances and tax statements remain authoritative.
 - Freeze a report after reviewing it. The engine screens for a matching strategy version, watchlist and starting capital, a last session 1 to 90 days old, at least 60 sessions and 30 forward trades, positive forward net, drawdown below 6% and no replay drawdown lock. Each selected setup needs 20 active observation days, a positive screening score, at least 10 forward trades and positive forward net.
-- The last 20 recorded paper sessions must use the same report and allocation, each with at least 55 timely scans. They must finish flat without a halt, cover at least 20 filled trades together and show positive net overall and for every selected setup. Incomplete recorded sessions interrupt the sample. Days on which no process ever ran are invisible. Run throughout the normal session and reconcile the dates yourself.
+- The last 20 recorded paper sessions must use the same report and allocation, each with at least 55 timely scans with fresh quotes across the watchlist. They must finish flat without a halt, cover at least 20 filled trades together and show positive net overall and for every selected setup. Incomplete recorded sessions interrupt the sample. Days on which no process ever ran are invisible. Run throughout the normal session and reconcile the dates yourself.
 - The evidence thresholds are engineering safeguards. The model learns from prior sessions and remains subject to selection bias. Reserve additional unseen dates before changing any rule. Local files are trusted operator inputs. The report digest detects changes across runs, but does not authenticate historical data or prevent deliberate tampering. Never use synthetic, edited or selectively sampled history to approve a real deployment.
 
 ## Supervision and recovery

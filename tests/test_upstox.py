@@ -102,6 +102,38 @@ class Adapter(unittest.TestCase):
             self.assertEqual([r["validity"] for r in self.orders], ["IOC", "DAY", "IOC"])
             self.assertTrue(all(r["product"] == "I" and not r["is_amo"] for r in self.orders))
 
+    def test_live_refuses_to_remove_stop_on_changed_bid(self):
+        self.book.advance(str(NOW.date()))
+        self.book.trades.append(self.trade)
+        buy = Order("b", "entry", 3, 10005, oid="100", status="complete",
+                    filled=3, amount=30015)
+        stop = Order("s", "stop", 3, 9880, trigger=9900, oid="101", status="trigger pending")
+        self.trade.orders.extend([buy, stop])
+        self.qty = 3
+        for o in [buy, stop]:
+            self.orders.append(dict(**order_payload(self.trade, o), order_id=o.oid,
+                                    status=o.status, filled_quantity=o.filled,
+                                    average_price=o.price/100 if o.filled else 0))
+        with Journal(self.halt.parent/"changed.sqlite", self.book, initialize=True) as journal:
+            engine = Engine(journal, self.live)
+            # The observed target is gone by the time a cancel could be sent.
+            with self.assertRaisesRegex(Unsafe, "Leaving stop"):
+                engine.cycle(NOW, quotes(bid=10500))
+            self.client._call.assert_not_called()
+            self.assertTrue(self.book.halt)
+            self.assertFalse(stop.cancelling)
+            self.assertEqual(stop.status, "trigger pending")
+
+    def test_funds_latency_cannot_reuse_an_expired_decision(self):
+        with Journal(self.halt.parent/"delay.sqlite", self.book, initialize=True) as journal:
+            engine = Engine(journal, self.live)
+            engine.cycle(NOW, quotes())
+            self.live.now = lambda: NOW+timedelta(seconds=56)
+            self.stream.quotes = quotes(self.live.now())
+            engine.enter(NOW, STOCKS, quotes(), [idea()], NOW)
+            self.client._call.assert_not_called()
+            self.assertFalse(self.book.trades)
+
     def test_halt_and_stale_preflight_never_submit(self):
         self.halt.touch()
         with self.assertRaises(NotSubmitted):

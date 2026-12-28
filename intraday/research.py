@@ -145,7 +145,9 @@ def reviewed(path, stocks, capital, today):
     test = r["forward"]
     if (r["version"] != VERSION or r["universe"] != fingerprint(stocks)
             or r["capital_paise"] != capital or not 0 < (today - last).days <= 90
-            or r["sessions"] < 60 or test["trades"] < 30 or not r["model"]
+            or type(r["sessions"]) is not int or r["sessions"] != len(r["daily"])
+            or type(test["trades"]) is not int or r["sessions"] < 60 or test["trades"] < 30
+            or not r["model"]
             or r["exploratory"]["drawdown_lock"] or test["drawdown_lock"]
             or not 0 < float(test["net"]) < float("inf")
             or not 0 <= float(test["max_drawdown_pct"]) < 6):
@@ -153,9 +155,11 @@ def reviewed(path, stocks, capital, today):
     for name, s in r["model"].items():
         evidence = r["forward_by_setup"].get(name, {})
         if (name not in {"opening-breakout", "momentum", "vwap-reclaim"}
-                or evidence.get("trades", 0) < 10
+                or type(evidence.get("trades")) is not int or evidence["trades"] < 10
                 or not 0 < float(evidence["net"]) < float("inf")
-                or s["days"] < 20 or not isfinite(s["score_bps"]) or s["score_bps"] <= 0):
+                or type(s["days"]) is not int or not 20 <= s["days"] <= r["sessions"]
+                or type(s["score_bps"]) not in (float, int)
+                or not isfinite(s["score_bps"]) or s["score_bps"] <= 0):
             raise Unsafe("Invalid model")
     return r["model"]
 
