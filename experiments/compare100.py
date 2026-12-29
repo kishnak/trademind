@@ -60,9 +60,14 @@ def codex_select(e, asof, cwd):
               + json.dumps(dict(asof=str(asof),allowed=allowed,prior=e),allow_nan=False))
     t = time.perf_counter()
     # CLI receives aggregates, no prices beyond the decision cutoff, no broker credentials.
+    # Do not inherit broker credentials; local file access still depends on OS permissions.
+    child_env = {k:v for k,v in os.environ.items() if not k.startswith("UPSTOX_")
+                 and k not in {"TM_LIVE_TOKEN","TM_ACCOUNT","TM_ALGO_NAME"}}
+    print(f"[{asof}] Codex review starting | model=gpt-6.2-sol | eligible={allowed}",flush=True)
     p = subprocess.run(["codex","exec","--ephemeral","--skip-git-repo-check",
+                        "-m","gpt-6.2-sol","--effort","medium",
                         "--sandbox","read-only","-C",str(cwd),"--json","-"],
-                       input=prompt,text=True,capture_output=True,timeout=90)
+                       input=prompt,text=True,capture_output=True,timeout=180,env=child_env)
     if p.returncode:
         raise RuntimeError("Codex CLI unavailable; do not substitute proxy silently: "+p.stderr[-500:])
     events=[json.loads(line) for line in p.stdout.splitlines() if line.startswith("{")]
@@ -73,7 +78,9 @@ def codex_select(e, asof, cwd):
         or any(s not in allowed for s in setups)):
         raise ValueError("Invalid agent policy output")
     usage=[v.get("usage") for v in events if v.get("type")=="turn.completed"]
-    return setups, dict(seconds=time.perf_counter()-t,usage=usage)
+    seconds=time.perf_counter()-t
+    print(f"[{asof}] Codex review finished | selected={setups} | elapsed={seconds:.2f}s",flush=True)
+    return setups, dict(seconds=seconds,usage=usage,model="gpt-6.2-sol",effort="medium")
 
 def select_arms(picks, pred, model, chosen, e):
     allowed=set(chosen)
@@ -175,7 +182,9 @@ def run(records,out,agent,capital=CAPITAL,sessions=100,data_mode="news",tracking
                           avg_liquid=info["avg_liquid"],signals=len(picks),regime=regime,fit=fit,
                           chosen=chosen,news=info.get("news",{})))
             model.observe(day,picks,labels)
-            if len(calendar)%10==0: print("scored",len(calendar),str(day),flush=True)
+            print(f"[{len(calendar)}/{sessions}] {day} | regime={regime} | signals={len(picks)} | "
+                  + " | ".join(f"{a}: fills={books[a].daily[-1]['trades']}, cash={books[a].daily[-1]['cash']:.2f}"
+                               for a in ARMS),flush=True)
     if len(calendar)!=sessions: raise ValueError(f"Need {sessions} sessions; got {len(calendar)}")
     result=dict(version=VERSION,agent=agent,agent_is_proxy=agent=="proxy",data_mode=data_mode,
       model_registry="TradeMind-NSE-HGB",first=calendar[0]["date"],last=calendar[-1]["date"],sessions=sessions,
