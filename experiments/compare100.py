@@ -62,19 +62,30 @@ def codex_select(e, asof, cwd):
     # CLI receives aggregates, no prices beyond the decision cutoff, no broker credentials.
     # Do not inherit broker credentials; local file access still depends on OS permissions.
     child_env = {k:v for k,v in os.environ.items() if not k.startswith("UPSTOX_")
-                 and k not in {"TM_LIVE_TOKEN","TM_ACCOUNT","TM_ALGO_NAME"}}
+                 and not k.startswith("TM_")}
     print(f"[{asof}] Codex review starting | model=gpt-6.2-sol | eligible={allowed}",flush=True)
     p = subprocess.run(["codex","exec","--ephemeral","--skip-git-repo-check",
                         "-m","gpt-6.2-sol","--effort","medium",
                         "--sandbox","read-only","-C",str(cwd),"--json","-"],
                        input=prompt,text=True,capture_output=True,timeout=180,env=child_env)
     if p.returncode:
-        raise RuntimeError("Codex CLI unavailable; do not substitute proxy silently: "+p.stderr[-500:])
+        raise RuntimeError("Codex CLI unavailable; no proxy fallback (exit %s)" % p.returncode)
     events=[json.loads(line) for line in p.stdout.splitlines() if line.startswith("{")]
+    # The CLI must perform pure policy selection, not file/command/MCP/web actions.
+    if any(v.get("type","").startswith("item.") and
+           v.get("item",{}).get("type") not in {"reasoning","agent_message"} for v in events):
+        raise ValueError("Agent attempted an unexpected tool or action")
+    if not any(v.get("type")=="turn.completed" for v in events):
+        raise ValueError("No completed agent turn")
     messages=[v["item"]["text"] for v in events if v.get("type")=="item.completed"
               and v.get("item",{}).get("type")=="agent_message"]
-    ans=json.loads(messages[-1]); setups=ans["setups"]
-    if (type(setups) is not list or len(setups)>2 or len(set(setups))!=len(setups)
+    if not messages:
+        raise ValueError("No agent response")
+    ans=json.loads(messages[-1])
+    if type(ans) is not dict or set(ans)!={"setups"}:
+        raise ValueError("Invalid agent policy object")
+    setups=ans["setups"]
+    if (type(setups) is not list or len(setups)>2 or any(type(s) is not str for s in setups) or len(set(setups))!=len(setups)
         or any(s not in allowed for s in setups)):
         raise ValueError("Invalid agent policy output")
     usage=[v.get("usage") for v in events if v.get("type")=="turn.completed"]

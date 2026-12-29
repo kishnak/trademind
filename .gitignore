@@ -46,3 +46,5 @@ local/
 config.json
 credentials.json
 *.sqlite-*
+
+.venv-abc100/
