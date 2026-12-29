@@ -39,6 +39,7 @@ Thumbs.db
 *.db*
 *.lock
 local/
+*.npz
 *.pem
 .upstox/
 !examples/*.csv

@@ -1,0 +1,612 @@
+{
+  "first": "2026-03-19",
+  "last": "2026-08-14",
+  "sessions": 100,
+  "capital_inr": 3000,
+  "live_eligible": false,
+  "universe": {
+    "min_eq": 2370,
+    "max_eq": 2506,
+    "mean_eq": 2432.75,
+    "mean_present_5m": 941.29,
+    "mean_liquid_prefix": 510.14,
+    "days_with_signals": 87,
+    "days_with_news": 100,
+    "days_with_market_pause": 24
+  },
+  "with_news": {
+    "signals": {
+      "momentum": 7343,
+      "opening-breakout": 1749,
+      "prior-high": 78,
+      "range-reversal": 297,
+      "trend-pullback": 364,
+      "vwap-reclaim": 7828
+    },
+    "distinct_candidates": 842,
+    "regimes": {
+      "news-risk": 327,
+      "range": 1316,
+      "trend": 665,
+      "weak": 3792
+    },
+    "model": {
+      "actual_positive": 3323,
+      "approved": 0,
+      "best_forecast_bp": -6.8535,
+      "competing_scans": 1813,
+      "evaluated": 17446,
+      "features": [
+        "day",
+        "week",
+        "month",
+        "index_day",
+        "index_week",
+        "index_month",
+        "market",
+        "market500",
+        "breadth",
+        "up_turnover",
+        "relative",
+        "group",
+        "rv",
+        "vwap_distance",
+        "width",
+        "minute",
+        "gap",
+        "log_lacs",
+        "strength",
+        "opening-breakout",
+        "momentum",
+        "vwap-reclaim",
+        "prior-high",
+        "trend-pullback",
+        "range-reversal",
+        "market_story_count",
+        "market_tone",
+        "company_story_count",
+        "company_tone"
+      ],
+      "first_choice_changed": 1390,
+      "fitted_days": 100,
+      "mae_bp": 51.489,
+      "mean_forecast_bp": -52.4602,
+      "mean_realized_bp": -51.6552,
+      "model": "HistGradientBoostingRegressor",
+      "positive_mean_bp": null,
+      "predicted_positive": 0,
+      "prior_mean_mae_bp": 51.7665,
+      "scored": 17659,
+      "true_positive": 0,
+      "valid_positive_predictions": 0
+    },
+    "news": {
+      "active_batches": 524,
+      "batches": 600,
+      "company": 855,
+      "market": 1354,
+      "relevant": 2139,
+      "severe": 46
+    },
+    "portfolios": {
+      "approved": {
+        "days": 0,
+        "trades": 0,
+        "winning_trades": 0,
+        "before_fees": 0.0,
+        "fees": 0.0,
+        "net": "0.00",
+        "final": "3000.00",
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false,
+        "data_flags": {}
+      },
+      "ml": {
+        "days": 12,
+        "trades": 41,
+        "winning_trades": 9,
+        "before_fees": -49.34,
+        "fees": 121.9,
+        "net": "-171.24",
+        "final": "2828.76",
+        "max_drawdown_pct": 5.999,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 5,
+          "missing_open": 33,
+          "partial_held_bars": 10
+        }
+      },
+      "momentum": {
+        "days": 14,
+        "trades": 51,
+        "winning_trades": 15,
+        "before_fees": -44.14,
+        "fees": 133.24,
+        "net": "-177.38",
+        "final": "2822.62",
+        "max_drawdown_pct": 5.999,
+        "drawdown_lock": false,
+        "data_flags": {
+          "deferred_entry_candidates": 22,
+          "delayed_exit_quotes": 1,
+          "missing_open": 5,
+          "partial_held_bars": 8
+        }
+      },
+      "opening-breakout": {
+        "days": 11,
+        "trades": 39,
+        "winning_trades": 9,
+        "before_fees": -75.7,
+        "fees": 99.83,
+        "net": "-175.53",
+        "final": "2824.47",
+        "max_drawdown_pct": 5.996,
+        "drawdown_lock": false,
+        "data_flags": {
+          "deferred_entry_candidates": 7,
+          "delayed_exit_quotes": 5,
+          "missing_open": 4,
+          "partial_held_bars": 17
+        }
+      },
+      "original-three": {
+        "days": 12,
+        "trades": 40,
+        "winning_trades": 9,
+        "before_fees": -63.44,
+        "fees": 116.43,
+        "net": "-179.87",
+        "final": "2820.13",
+        "max_drawdown_pct": 5.996,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 1,
+          "missing_open": 30,
+          "partial_held_bars": 7
+        }
+      },
+      "positive": {
+        "days": 0,
+        "trades": 0,
+        "winning_trades": 0,
+        "before_fees": 0.0,
+        "fees": 0.0,
+        "net": "0.00",
+        "final": "3000.00",
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false,
+        "data_flags": {}
+      },
+      "prior-high": {
+        "days": 14,
+        "trades": 37,
+        "winning_trades": 7,
+        "before_fees": -56.9,
+        "fees": 113.39,
+        "net": "-170.29",
+        "final": "2829.71",
+        "max_drawdown_pct": 5.995,
+        "drawdown_lock": false,
+        "data_flags": {
+          "deferred_entry_candidates": 2,
+          "delayed_exit_quotes": 2,
+          "partial_held_bars": 12
+        }
+      },
+      "range-reversal": {
+        "days": 21,
+        "trades": 49,
+        "winning_trades": 11,
+        "before_fees": -44.71,
+        "fees": 135.28,
+        "net": "-179.99",
+        "final": "2820.01",
+        "max_drawdown_pct": 6.0,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 1,
+          "missing_open": 1,
+          "partial_held_bars": 4
+        }
+      },
+      "rules": {
+        "days": 14,
+        "trades": 42,
+        "winning_trades": 10,
+        "before_fees": -63.89,
+        "fees": 116.09,
+        "net": "-179.98",
+        "final": "2820.02",
+        "max_drawdown_pct": 5.999,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 1,
+          "missing_open": 33,
+          "partial_held_bars": 7
+        }
+      },
+      "rules-approved": {
+        "days": 0,
+        "trades": 0,
+        "winning_trades": 0,
+        "before_fees": 0.0,
+        "fees": 0.0,
+        "net": "0.00",
+        "final": "3000.00",
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false,
+        "data_flags": {}
+      },
+      "trend-pullback": {
+        "days": 10,
+        "trades": 31,
+        "winning_trades": 4,
+        "before_fees": -89.18,
+        "fees": 90.48,
+        "net": "-179.66",
+        "final": "2820.34",
+        "max_drawdown_pct": 5.989,
+        "drawdown_lock": false,
+        "data_flags": {
+          "missing_open": 2,
+          "partial_held_bars": 4
+        }
+      },
+      "vwap-reclaim": {
+        "days": 13,
+        "trades": 36,
+        "winning_trades": 7,
+        "before_fees": -76.3,
+        "fees": 103.6,
+        "net": "-179.90",
+        "final": "2820.10",
+        "max_drawdown_pct": 5.997,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 1,
+          "missing_open": 21,
+          "partial_held_bars": 8
+        }
+      }
+    },
+    "single_day": {
+      "approved": {
+        "days": 100,
+        "green": 0,
+        "red": 0,
+        "no_trade": 100,
+        "flat_traded": 0,
+        "trades": 0,
+        "wins": 0,
+        "mean_net_inr": 0.0,
+        "median_net_inr": 0.0,
+        "fees_inr": 0.0,
+        "worst": 0.0,
+        "best": 0.0
+      },
+      "ml": {
+        "days": 100,
+        "green": 8,
+        "red": 79,
+        "no_trade": 13,
+        "flat_traded": 0,
+        "trades": 322,
+        "wins": 68,
+        "mean_net_inr": -14.77,
+        "median_net_inr": -12.19,
+        "fees_inr": 970.52,
+        "worst": -42.47,
+        "best": 9.66
+      },
+      "rules": {
+        "days": 100,
+        "green": 8,
+        "red": 79,
+        "no_trade": 13,
+        "flat_traded": 0,
+        "trades": 327,
+        "wins": 67,
+        "mean_net_inr": -17.02,
+        "median_net_inr": -18.9,
+        "fees_inr": 956.53,
+        "worst": -43.69,
+        "best": 34.74
+      }
+    }
+  },
+  "price_volume_only": {
+    "signals": {
+      "momentum": 8016,
+      "opening-breakout": 1823,
+      "prior-high": 87,
+      "range-reversal": 311,
+      "trend-pullback": 381,
+      "vwap-reclaim": 8104
+    },
+    "distinct_candidates": 842,
+    "regimes": {
+      "range": 1370,
+      "trend": 705,
+      "weak": 4025
+    },
+    "model": {
+      "actual_positive": 3591,
+      "approved": 0,
+      "best_forecast_bp": -10.3856,
+      "competing_scans": 1897,
+      "evaluated": 18505,
+      "features": [
+        "day",
+        "week",
+        "month",
+        "index_day",
+        "index_week",
+        "index_month",
+        "market",
+        "market500",
+        "breadth",
+        "up_turnover",
+        "relative",
+        "group",
+        "rv",
+        "vwap_distance",
+        "width",
+        "minute",
+        "gap",
+        "log_lacs",
+        "strength",
+        "opening-breakout",
+        "momentum",
+        "vwap-reclaim",
+        "prior-high",
+        "trend-pullback",
+        "range-reversal",
+        "market_story_count",
+        "market_tone",
+        "company_story_count",
+        "company_tone"
+      ],
+      "first_choice_changed": 1528,
+      "fitted_days": 100,
+      "mae_bp": 51.7214,
+      "mean_forecast_bp": -52.055,
+      "mean_realized_bp": -51.137,
+      "model": "HistGradientBoostingRegressor",
+      "positive_mean_bp": null,
+      "predicted_positive": 0,
+      "prior_mean_mae_bp": 51.974,
+      "scored": 18722,
+      "true_positive": 0,
+      "valid_positive_predictions": 0
+    },
+    "news": {},
+    "portfolios": {
+      "approved": {
+        "days": 0,
+        "trades": 0,
+        "winning_trades": 0,
+        "before_fees": 0.0,
+        "fees": 0.0,
+        "net": "0.00",
+        "final": "3000.00",
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false,
+        "data_flags": {}
+      },
+      "ml": {
+        "days": 12,
+        "trades": 39,
+        "winning_trades": 9,
+        "before_fees": -54.04,
+        "fees": 116.94,
+        "net": "-170.98",
+        "final": "2829.02",
+        "max_drawdown_pct": 5.991,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 5,
+          "missing_open": 34,
+          "partial_held_bars": 9
+        }
+      },
+      "momentum": {
+        "days": 13,
+        "trades": 48,
+        "winning_trades": 14,
+        "before_fees": -51.82,
+        "fees": 125.5,
+        "net": "-177.32",
+        "final": "2822.68",
+        "max_drawdown_pct": 5.997,
+        "drawdown_lock": false,
+        "data_flags": {
+          "deferred_entry_candidates": 22,
+          "delayed_exit_quotes": 1,
+          "missing_open": 6,
+          "partial_held_bars": 9
+        }
+      },
+      "opening-breakout": {
+        "days": 12,
+        "trades": 42,
+        "winning_trades": 10,
+        "before_fees": -70.4,
+        "fees": 104.95,
+        "net": "-175.35",
+        "final": "2824.65",
+        "max_drawdown_pct": 5.991,
+        "drawdown_lock": false,
+        "data_flags": {
+          "deferred_entry_candidates": 7,
+          "delayed_exit_quotes": 5,
+          "missing_open": 4,
+          "partial_held_bars": 17
+        }
+      },
+      "original-three": {
+        "days": 12,
+        "trades": 42,
+        "winning_trades": 11,
+        "before_fees": -53.41,
+        "fees": 126.3,
+        "net": "-179.71",
+        "final": "2820.29",
+        "max_drawdown_pct": 5.99,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 1,
+          "missing_open": 31,
+          "partial_held_bars": 8
+        }
+      },
+      "positive": {
+        "days": 0,
+        "trades": 0,
+        "winning_trades": 0,
+        "before_fees": 0.0,
+        "fees": 0.0,
+        "net": "0.00",
+        "final": "3000.00",
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false,
+        "data_flags": {}
+      },
+      "prior-high": {
+        "days": 14,
+        "trades": 39,
+        "winning_trades": 8,
+        "before_fees": -48.28,
+        "fees": 120.13,
+        "net": "-168.41",
+        "final": "2831.59",
+        "max_drawdown_pct": 6.0,
+        "drawdown_lock": false,
+        "data_flags": {
+          "deferred_entry_candidates": 2,
+          "delayed_exit_quotes": 2,
+          "partial_held_bars": 15
+        }
+      },
+      "range-reversal": {
+        "days": 16,
+        "trades": 42,
+        "winning_trades": 9,
+        "before_fees": -58.51,
+        "fees": 121.22,
+        "net": "-179.73",
+        "final": "2820.27",
+        "max_drawdown_pct": 5.991,
+        "drawdown_lock": false,
+        "data_flags": {
+          "missing_open": 1,
+          "partial_held_bars": 1
+        }
+      },
+      "rules": {
+        "days": 12,
+        "trades": 42,
+        "winning_trades": 11,
+        "before_fees": -53.7,
+        "fees": 126.14,
+        "net": "-179.84",
+        "final": "2820.16",
+        "max_drawdown_pct": 5.995,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 1,
+          "missing_open": 34,
+          "partial_held_bars": 8
+        }
+      },
+      "rules-approved": {
+        "days": 0,
+        "trades": 0,
+        "winning_trades": 0,
+        "before_fees": 0.0,
+        "fees": 0.0,
+        "net": "0.00",
+        "final": "3000.00",
+        "max_drawdown_pct": 0.0,
+        "drawdown_lock": false,
+        "data_flags": {}
+      },
+      "trend-pullback": {
+        "days": 10,
+        "trades": 31,
+        "winning_trades": 4,
+        "before_fees": -90.13,
+        "fees": 89.66,
+        "net": "-179.79",
+        "final": "2820.21",
+        "max_drawdown_pct": 5.993,
+        "drawdown_lock": false,
+        "data_flags": {
+          "missing_open": 2,
+          "partial_held_bars": 4
+        }
+      },
+      "vwap-reclaim": {
+        "days": 15,
+        "trades": 41,
+        "winning_trades": 9,
+        "before_fees": -59.83,
+        "fees": 120.06,
+        "net": "-179.89",
+        "final": "2820.11",
+        "max_drawdown_pct": 5.996,
+        "drawdown_lock": false,
+        "data_flags": {
+          "delayed_exit_quotes": 1,
+          "missing_open": 21,
+          "partial_held_bars": 10
+        }
+      }
+    },
+    "single_day": {
+      "approved": {
+        "days": 100,
+        "green": 0,
+        "red": 0,
+        "no_trade": 100,
+        "flat_traded": 0,
+        "trades": 0,
+        "wins": 0,
+        "mean_net_inr": 0.0,
+        "median_net_inr": 0.0,
+        "fees_inr": 0.0,
+        "worst": 0.0,
+        "best": 0.0
+      },
+      "ml": {
+        "days": 100,
+        "green": 9,
+        "red": 78,
+        "no_trade": 13,
+        "flat_traded": 0,
+        "trades": 322,
+        "wins": 69,
+        "mean_net_inr": -14.69,
+        "median_net_inr": -14.97,
+        "fees_inr": 965.84,
+        "worst": -41.69,
+        "best": 28.68
+      },
+      "rules": {
+        "days": 100,
+        "green": 9,
+        "red": 78,
+        "no_trade": 13,
+        "flat_traded": 0,
+        "trades": 327,
+        "wins": 70,
+        "mean_net_inr": -16.4,
+        "median_net_inr": -17.54,
+        "fees_inr": 959.33,
+        "worst": -44.61,
+        "best": 34.74
+      }
+    }
+  }
+}

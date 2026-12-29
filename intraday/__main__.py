@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 from .book import Book, Journal, Unsafe
+from .broad import cli as broad_cli
 from .market import Instrument, paise, read_csv, save_csv, universe
 from .research import demo, walk_forward
 from .runner import HOME, credential, read_book, request_halt, run
@@ -17,6 +18,7 @@ from .upstox import APIClient
 def parser():
     p = argparse.ArgumentParser(prog="python -m intraday")
     sub = p.add_subparsers(dest="command", required=True)
+    broad_cli.add(sub)
     for name in ("demo", "download", "backtest", "paper", "init-live", "live", "halt", "sandbox", "status"):
         a = sub.add_parser(name)
         if name in ("demo", "backtest", "paper", "live", "init-live"):
@@ -60,6 +62,8 @@ def main():
     os.umask(0o077)
     args = parser().parse_args()
     cmd = args.command
+    if cmd in broad_cli.NAMES:
+        return broad_cli.run(args)
     if cmd == "status":
         print(json.dumps(read_book(HOME / f"{args.mode}.sqlite").summary(), indent=2))
         return

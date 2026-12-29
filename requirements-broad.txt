@@ -1,0 +1,5 @@
+# Python 3.11-3.12. Read-only scanner, historical simulations and supervised model.
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0
+threadpoolctl==3.6.0

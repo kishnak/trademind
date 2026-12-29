@@ -1,10 +1,12 @@
 # TradeMind V6
 
-TradeMind is a Python intraday trading system for a small watchlist of liquid NSE cash equities. It scans completed five-minute candles, ranks candidates, sizes long positions against available cash and loss budgets, and manages exits. It can stay flat all day. Upstox is the first execution adapter.
+TradeMind scans NSE cash equities for long intraday setups. The **broad scanner** rebuilds its list from dated equity records, evaluates 1, 5 and 21 session moves, and measures both market participation and news. It ranks signals with a rolling supervised model. The separate V6 order pilot retains its reviewed list, cash and loss limits.
+
+**Start with the [NSE scanner and 100-session evaluation](docs/NSE_SCAN.md).** The four `nse-*` commands cover preparation, historical replay, archived scans and a read-only market watch. None can send orders or issue a live approval. [Machine-readable comparison](docs/nse_100.json).
 
 **Status · Research and paper testing.** The order adapter can move real money when explicitly armed. Tests use artificial prices and mocked broker responses. No verified broker session, live performance or profitable strategy is claimed. The default commands do not trade. Never send a key, token, PIN or OTP in chat or commit it to Git.
 
-**Historical replay** — The [63-session setup audit](docs/STRATEGY_AUDIT.md) found a ₹61.76 net loss in the ₹3,000 exploratory simulation. The normal selector approved zero trades. The separate ML experiment found no actionable advantage. Live entry remains unqualified.
+**Earlier watchlist replay** — The [63-session setup audit](docs/STRATEGY_AUDIT.md) found a ₹61.76 net loss in the ₹3,000 exploratory simulation. The normal selector approved zero trades. The separate ML experiment found no actionable advantage. Live entry remains unqualified.
 
 Read the [risk test report](docs/RISK_TESTS.md) for the failure cases, reproducible stress checks and a simulated gap that exceeded the daily loss trigger.
 
@@ -35,7 +37,7 @@ python -m pip install -r requirements-intraday.txt
 python -m unittest discover -s tests -v
 ```
 
-## How a trade is chosen
+## How the reviewed watchlist pilot chooses a trade
 
 | Decision | Inputs and behaviour |
 | --- | --- |
@@ -46,7 +48,7 @@ python -m unittest discover -s tests -v
 | How much | An independent risk module sets a limit price, stop, quantity and target. It can reject the entire list. The score is neither a win probability nor an instruction to buy. |
 | When to exit | A broker-side stop-limit order protects confirmed units. Target, time limit, risk halt and cutoff exits run locally and require confirmed order and position state. |
 
-The model is statistical and rule based. For each setup, the exploratory replay calculates the average net return on each day it traded. Each new day uses earlier days only. A setup needs at least 20 active days and a positive mean after subtracting two estimated standard errors. This is a screening rule. Serial correlation, repeated experiments and selection bias can make the score overconfident. The model stays fixed during paper and live sessions. No language model, sentiment service or external AI request is in the order loop.
+The watchlist pilot uses statistical screening. The separate broad scanner uses the gradient boosting model described above. For each setup, the exploratory replay calculates the average net return on each day it traded. Each new day uses earlier days only. A setup needs at least 20 active days and a positive mean after subtracting two estimated standard errors. This is a screening rule. Serial correlation, repeated experiments and selection bias can make the score overconfident. The model stays fixed during paper and live sessions. No language model, sentiment service or external AI request is in the order loop.
 
 ## Default risk limits
 
@@ -65,7 +67,7 @@ These are conservative engineering choices for the pilot. They are configurable 
 
 With a ₹3,000 allocation the initial planned risk is ₹15 per trade, the daily halt is ₹45 and the initial drawdown threshold is ₹180. The per-stock cap is ₹1,200 including modeled entry charges. Some stocks cannot fit even one share. **A stop-limit can remain unfilled.** A gap, a locked circuit, broker outage or process failure can lead to larger losses or an unintended overnight position.
 
-## Test with Upstox data
+## Test the reviewed watchlist with Upstox data
 
 Read the [operations guide](docs/OPERATIONS.md) before connecting anything. Use an Upstox Analytics Token in the local process environment for data. The sample [watchlist](examples/universe.csv) illustrates the format. Verify current trading eligibility, tick sizes in paise and sector labels before use. No stock recommendation is implied. Replace the dates with completed sessions.
 
@@ -82,6 +84,7 @@ The last command runs an exploratory simulation on real-time quotes. To collect 
 
 | Command | What it can change |
 | --- | --- |
+| `nse-prepare`, `nse-backtest`, `nse-scan`, `nse-watch` | Local data, reports and scan output only. `nse-watch` reads Upstox market data and records timestamped news |
 | `demo`, `backtest`, `download` | Local files and research output |
 | `paper` | Separate simulated ledger in `.runtime/paper.sqlite` |
 | `sandbox` | A single sample order at the SDK sandbox endpoint using its own token |
@@ -103,6 +106,7 @@ The last command runs an exploratory simulation on real-time quotes. To collect 
 
 | Area | Files |
 | --- | --- |
+| Market-wide scanning | [Signals](intraday/broad/signals.py), [news](intraday/broad/news.py), [ranking](intraday/broad/model.py), [simulation](intraday/broad/audit.py), [tests](tests/test_broad.py) |
 | Input validation and signals | [market.py](intraday/market.py), [strategy.py](intraday/strategy.py) |
 | Sizing and cash accounting | [limits.py](intraday/limits.py), [book.py](intraday/book.py) |
 | Orders and recovery | [engine.py](intraday/engine.py), [upstox.py](intraday/upstox.py) |
