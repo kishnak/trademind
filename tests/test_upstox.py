@@ -16,7 +16,7 @@ from intraday.__main__ import sandbox
 from intraday.book import Book, Journal, NotSubmitted, Order, Trade, Unsafe
 from intraday.engine import Engine
 from intraday.runner import arm, connect_live
-from intraday.upstox import APIClient, Live, Stream, order_payload, verify_instruments
+from intraday.upstox import APIClient, Live, Stream, USER_AGENT, _ca_file, _tls_context, order_payload, verify_instruments
 from tests.test_engine import A, CAP, NOW, STOCKS, idea, quotes
 
 
@@ -193,6 +193,44 @@ class Adapter(unittest.TestCase):
             self.assertTrue(all(len(series) == 1 for series in history.values()))
             self.assertIn("NSE_EQ%7C", get.call_args.args[0])
 
+    def test_candles_skips_post_close_upstox_bars(self):
+        api = APIClient("dummy")
+        day = NOW.date()
+        with patch.object(api, "get") as get:
+            get.return_value = dict(candles=[
+                [f"{day}T15:35:00+05:30", 100, 101, 99, 100, 500, 0],
+                [f"{day}T15:30:00+05:30", 100, 100, 100, 100, 0, 0],
+                [f"{day}T15:25:00+05:30", 100, 101, 99, 100, 100, 0],
+                [f"{day}T09:10:00+05:30", 99, 99, 99, 99, 0, 0],
+                [f"{day}T09:15:00+05:30", 100, 101, 99, 100, 100, 0],
+                ["2026-11-08T14:20:00+05:30", 100, 101, 99, 100, 100, 0],  # Sunday Muhurat
+            ])
+            bars = api.candles(A)
+            self.assertEqual([b.start.strftime("%H:%M") for b in bars], ["09:15", "15:25"])
+
+    def test_api_client_sets_user_agent_and_tls_handler(self):
+        api = APIClient("dummy")
+        with patch("intraday.upstox.request.build_opener") as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.read.return_value = json.dumps(
+                {"status": "success", "data": {"exchange": "NSE", "status": "CLOSED"}}).encode()
+            self.assertFalse(api.normal())
+            req = opener.return_value.open.call_args.args[0]
+            self.assertEqual(req.get_header("User-agent"), USER_AGENT)
+            handlers = opener.call_args.args
+            self.assertEqual(len(handlers), 2)
+            self.assertEqual(handlers[1]._context.verify_mode, ssl.CERT_REQUIRED)
+            self.assertTrue(handlers[1]._context.check_hostname)
+
+    def test_tls_context_falls_back_to_certifi_when_store_empty(self):
+        ctx = Mock()
+        ctx.cert_store_stats.return_value = {"x509_ca": 0}
+        with patch("intraday.upstox.ssl.create_default_context", return_value=ctx) as create, \
+                patch.dict("sys.modules", {"certifi": SimpleNamespace(where=lambda: "/fake/ca.pem")}):
+            self.assertEqual(_ca_file(), "/fake/ca.pem")
+            _tls_context()
+            self.assertEqual(create.call_args_list[-1].kwargs, {"cafile": "/fake/ca.pem"})
+
     def test_instruments_and_tick_size_must_match(self):
         rows = [dict(instrument_key=k, segment="NSE_EQ", instrument_type="EQ",
                      tick_size=5, lot_size=1) for k in STOCKS]
@@ -260,8 +298,13 @@ class SdkContract(unittest.TestCase):
             try:
                 self.assertTrue(got_frame.wait(3))
                 self.assertEqual(stream.snapshot()[A], quotes(depth=12)[A])
-                self.assertEqual(connect.call_args.kwargs["sslopt"],
-                                 dict(cert_reqs=ssl.CERT_REQUIRED, check_hostname=True))
+                sslopt = connect.call_args.kwargs["sslopt"]
+                self.assertEqual(sslopt["cert_reqs"], ssl.CERT_REQUIRED)
+                self.assertTrue(sslopt["check_hostname"])
+                if _ca_file():
+                    self.assertEqual(sslopt["ca_certs"], _ca_file())
+                else:
+                    self.assertNotIn("ca_certs", sslopt)
                 self.assertEqual(connect.call_args.kwargs["redirect_limit"], 0)
                 self.assertEqual(json.loads(connect.return_value.send.call_args.args[0])["method"], "sub")
             finally:

@@ -130,6 +130,8 @@ class Engine:
         if not t.qty:
             if t.working:
                 raise Unsafe("Unexpected orphan order")
+            if not t.exit_reason and t.orders and t.orders[-1].kind == "stop" and t.orders[-1].filled:
+                t.exit_reason = "stop"
             return
         if t.working:
             active = t.working[0]

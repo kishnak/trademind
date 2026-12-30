@@ -16,6 +16,23 @@ from .market import BAR, BENCH, CUTOFF, FIRST, IST, OPEN, Bar, Quote, paise
 API = "https://api.upstox.com"
 HFT = "https://api-hft.upstox.com"
 MIS = "https://assets.upstox.com/market-quote/instruments/exchange/NSE_MIS.json.gz"
+USER_AGENT = "TradeMind/6"
+
+
+def _ca_file():
+    ctx = ssl.create_default_context()
+    if ctx.cert_store_stats().get("x509_ca", 0) == 0:
+        try:
+            import certifi
+        except ImportError:
+            return None
+        return certifi.where()
+    return None
+
+
+def _tls_context():
+    ca = _ca_file()
+    return ssl.create_default_context(cafile=ca) if ca else ssl.create_default_context()
 
 
 class NoRedirect(request.HTTPRedirectHandler):
@@ -60,13 +77,14 @@ class APIClient:
                 ("POST", "/v3/order/place"), ("DELETE", "/v3/order/cancel")}:
             raise Unsafe("Unsupported mutation")
         headers = {"Accept": "application/json", "Authorization": "Bearer " + self._token,
-                   "Content-Type": "application/json"}
+                   "Content-Type": "application/json", "User-Agent": USER_AGENT}
         if self.algo and action:
             headers["X-Algo-Name"] = self.algo
         body = None if payload is None else json.dumps(payload, allow_nan=False).encode()
         try:
             req = request.Request(host + path, data=body, headers=headers, method=method)
-            with request.build_opener(NoRedirect()).open(req, timeout=4) as r:
+            opener = request.build_opener(NoRedirect(), request.HTTPSHandler(context=_tls_context()))
+            with opener.open(req, timeout=4) as r:
                 data = json.load(r)
             if data.get("status") != "success":
                 raise Unsafe("Broker response error")
@@ -91,7 +109,16 @@ class APIClient:
             first, last = dates
             path = f"{suffix}/{last}/{first}"
         rows = self.get("/v3/historical-candle/" + path)["candles"]
-        return sorted((Bar.parse(key, r) for r in rows), key=lambda b: b.start)
+        bars = []
+        for r in rows:
+            t = datetime.fromisoformat(r[0])
+            if t.utcoffset() is None:
+                bars.append(Bar.parse(key, r))
+                continue
+            local = t.astimezone(IST)
+            if local.weekday() < 5 and OPEN <= local.time() < walltime(15, 30):
+                bars.append(Bar.parse(key, r))
+        return sorted(bars, key=lambda b: b.start)
 
     def history(self, stocks, start, end):
         if start > end or end >= datetime.now(IST).date():
@@ -177,9 +204,13 @@ class Stream:
             while not self.closed.is_set():
                 try:
                     uri = api.get("/v3/feed/market-data-feed/authorize")["authorized_redirect_uri"]
+                    sslopt = dict(cert_reqs=ssl.CERT_REQUIRED, check_hostname=True)
+                    ca = _ca_file()
+                    if ca:
+                        sslopt["ca_certs"] = ca
                     self.ws = websocket.create_connection(
                         self.endpoint(uri), timeout=10, redirect_limit=0,
-                        sslopt=dict(cert_reqs=ssl.CERT_REQUIRED, check_hostname=True))
+                        sslopt=sslopt)
                     if not self.closed.is_set():
                         subscribe(self.ws)
                     while not self.closed.is_set():
@@ -215,7 +246,9 @@ class Stream:
 
 
 def verify_instruments(stocks):
-    with request.build_opener(NoRedirect()).open(MIS, timeout=10) as r:
+    req = request.Request(MIS, headers={"User-Agent": USER_AGENT})
+    opener = request.build_opener(NoRedirect(), request.HTTPSHandler(context=_tls_context()))
+    with opener.open(req, timeout=10) as r:
         rows = json.loads(gzip.decompress(r.read()))
     valid = {r["instrument_key"]: r for r in rows if r.get("segment") == "NSE_EQ"
              and r.get("instrument_type") == "EQ" and r.get("lot_size") == 1}

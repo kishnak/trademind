@@ -78,8 +78,12 @@ def size(book, idea, stock, quote, now, broker_cash):
     budget = min(book.start * RISK_BP // 10000, headroom)
     per_share = limit - floor + fee(limit) + fee(floor)
     cash = min(book.cash, broker_cash, book.start * MAX_WEIGHT_BP // 10000)
-    qty = min(cash // (limit + fee(limit)), budget // per_share, quote.size)
+    by_cash = cash // (limit + fee(limit))
+    by_risk = budget // per_share
+    qty = min(by_cash, by_risk, quote.size)
     if qty < 1:
+        if by_risk < 1 and by_cash >= 1 and quote.size >= 1:
+            return None, "drawdown or daily loss budget exhausted"
         return None, "insufficient unleveraged cash, depth or loss budget"
     target = limit + 2 * (limit - stop)
     return Plan(qty, limit, stop, target), "accepted"

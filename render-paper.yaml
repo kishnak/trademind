@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: trademind-flight-recorder
+    runtime: python
+    plan: free
+    region: singapore
+    branch: research/v6-fixes
+    buildCommand: "pip install -r requirements-paper.txt"
+    startCommand: "python -m flight_recorder serve --port $PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.8
+      - key: TZ
+        value: Asia/Kolkata
+      - key: PAPER_OUT_DIR
+        value: /tmp/flight_recorder
+      - key: POLL_SECONDS
+        value: "60"
+      - key: SUPABASE_URL
+        value: https://vjqhoyqirpmldgeqnwhp.supabase.co
+      - key: UPSTOX_ANALYTICS_TOKEN
+        sync: false
+      - key: STATUS_API_TOKEN
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false

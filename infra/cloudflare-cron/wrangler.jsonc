@@ -1,0 +1,15 @@
+{
+  "name": "trademind-paper-cron",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": {
+    "crons": [
+      "40,50 3 * * 1-5",
+      "*/10 4-8 * * 1-5",
+      "0,10,20,30,40,50 9 * * 1-5"
+    ]
+  },
+  "vars": {
+    "RENDER_HEALTH_URL": ""
+  }
+}
