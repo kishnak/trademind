@@ -55,7 +55,7 @@
         Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
       },
     });
-    if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`Live feed HTTP ${res.status}`);
     return res.json();
   }
 
@@ -162,13 +162,13 @@
     if (state.mode === "live") {
       if (state.live.error) {
         banner.className = "mode-banner banner-waiting";
-        banner.textContent = `Could not reach Supabase live feed (${state.live.error}). Switch to Dry-Test Replay (5 Days) to inspect sample runs.`;
+        banner.textContent = `Could not reach live feed (${state.live.error}). Switch to Dry-Test Replay (5 Days) to inspect sample runs.`;
       } else if (state.live.daily.length === 0 && liveTotal === 0) {
         banner.className = "mode-banner banner-waiting";
-        banner.innerHTML = `<strong>Live Forward Test awaiting first NSE session:</strong> Render bot is deployed and armed for Mon–Fri 09:10–15:25 IST (zero real orders). Switch to <strong>Dry-Test Replay (5 Days)</strong> to inspect the latest 5 real NSE replay sessions.`;
+        banner.innerHTML = `<strong>Live Forward Test awaiting first NSE session:</strong> Automated paper engine is scheduled for Mon–Fri 09:10–15:25 IST (zero real orders). Switch to <strong>Dry-Test Replay (5 Days)</strong> to inspect the latest 5 real NSE replay sessions.`;
       } else {
         banner.className = "mode-banner banner-live";
-        banner.innerHTML = `<strong>LIVE FORWARD PAPER TEST</strong> — Reading real non-replay rows directly from Supabase (<code>is_replay = false</code>). Last session: <strong>${esc(state.live.daily[0]?.session || "—")}</strong>.`;
+        banner.innerHTML = `<strong>LIVE FORWARD PAPER TEST</strong> — Showing live non-replay paper-test records (<code>is_replay = false</code>). Last session: <strong>${esc(state.live.daily[0]?.session || "—")}</strong>.`;
       }
     } else {
       banner.className = "mode-banner banner-replay";
