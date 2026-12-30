@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://trademind.kishnaxai.in/sitemap.xml
+# LLM Discovery: https://trademind.kishnaxai.in/llms.txt
