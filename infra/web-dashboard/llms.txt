@@ -1,6 +1,6 @@
 # TradeMind Paper Lab (kishnaxai.in)
 
-> Transparent, read-only NSE paper trading research dashboard comparing 16 sleeves (7 intraday cash strategies at ₹30,000 / 1x unleveraged cash, 8 Nifty 50 options shadow strategies using live Upstox option-chain bid/ask quotes, and 1 frozen swing sleeve). Zero live orders. Not SEBI-registered investment advice.
+> Transparent, read-only NSE paper trading research dashboard comparing 16 sleeves (7 intraday cash strategies at ₹30,000 / 1x unleveraged cash, 8 Nifty 50 options shadow strategies using live broker option-chain bid/ask quotes, and 1 frozen swing sleeve). Zero live orders. Not SEBI-registered investment advice.
 
 ## Key URLs
 - Dashboard: https://trademind.kishnaxai.in/
@@ -10,7 +10,7 @@
 
 ## Methodology Summary
 - Paper capital: ₹30,000 total (₹15,000/slot, 1x cash, no MIS leverage)
-- Fee model: Upstox equity intraday fees (brokerage min(₹20, 0.03%) per leg, STT 0.025% sell, exchange txn 0.00297%, SEBI ₹10/cr, stamp 0.003% buy, 18% GST)
+- Fee model: Broker equity intraday fees (brokerage min(₹20, 0.03%) per leg, STT 0.025% sell, exchange txn 0.00297%, SEBI ₹10/cr, stamp 0.003% buy, 18% GST)
 - Slippage logging: Exact trigger price vs live best bid/ask quote and fill delta (bps)
 - Ambiguous-bar handling: If a 5m bar hits both 15m High and 15m Low, P1 OCO entry is skipped
 - Data separation: Historical dry-test replays are labeled `is_replay=true` and kept strictly separate from live forward-test rows (`is_replay=false`)

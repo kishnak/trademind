@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TradeMind — Live Read-Only NSE Paper Trading Lab | kishnaxai.in</title>
-  <meta name="description" content="Transparent read-only NSE intraday paper trading lab comparing 16 strategies (7 equity cash sleeves at Rs 30,000 1x cash, 8 Nifty 50 options shadow sleeves, and 1 frozen swing sleeve) with realistic Upstox fees, bid-ask slippage logs, and full trade sequences. Educational research only — not investment advice.">
+  <meta name="description" content="Transparent read-only NSE intraday paper trading lab comparing 16 strategies (7 equity cash sleeves at Rs 30,000 1x cash, 8 Nifty 50 options shadow sleeves, and 1 frozen swing sleeve) with realistic broker fees, bid-ask slippage logs, and full trade sequences. Educational research only — not investment advice.">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Kishna Kumar Kushwaha">
   <link rel="canonical" href="https://trademind.kishnaxai.in/">
@@ -14,13 +14,13 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TradeMind by kishnaxai.in">
   <meta property="og:title" content="TradeMind — Read-Only NSE Paper Trading Lab & Slippage Audit">
-  <meta property="og:description" content="Side-by-side forward paper testing of 7 NSE intraday cash strategies and 8 Nifty 50 options shadow sleeves with realistic Upstox charges and bid-ask slippage tracking. Zero real orders.">
+  <meta property="og:description" content="Side-by-side forward paper testing of 7 NSE intraday cash strategies and 8 Nifty 50 options shadow sleeves with realistic broker charges and bid-ask slippage tracking. Zero real orders.">
   <meta property="og:url" content="https://trademind.kishnaxai.in/">
   <meta property="og:image" content="https://trademind.kishnaxai.in/og-image.svg">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="TradeMind — Read-Only NSE Paper Trading Lab">
-  <meta name="twitter:description" content="Daily snapshots, side-by-side strategy scoreboard, and closed trade sequences with realistic Upstox fees and slippage logs. Educational research only.">
+  <meta name="twitter:description" content="Daily snapshots, side-by-side strategy scoreboard, and closed trade sequences with realistic broker fees and slippage logs. Educational research only.">
   <meta name="twitter:image" content="https://trademind.kishnaxai.in/og-image.svg">
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -39,7 +39,7 @@
         "url": "https://trademind.kishnaxai.in/",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
-        "description": "Public read-only NSE paper trading research dashboard logging daily market breadth, strategy comparisons, realistic Upstox fees, bid-ask slippage, and full closed trade sequences. Zero live orders and not investment advice.",
+        "description": "Public read-only NSE paper trading research dashboard logging daily market breadth, strategy comparisons, realistic broker fees, bid-ask slippage, and full closed trade sequences. Zero live orders and not investment advice.",
         "author": {
           "@type": "Person",
           "name": "Kishna Kumar Kushwaha",
@@ -85,7 +85,7 @@
           </svg>
           <span>TradeMind<span class="brand-sub">Paper Lab</span></span>
         </a>
-        <p class="tagline">Broad NSE intraday forward-testing ledger with realistic Upstox fees &amp; live bid-ask slippage audit.</p>
+        <p class="tagline">Broad NSE intraday forward-testing ledger with realistic broker fees &amp; live bid-ask slippage audit.</p>
       </div>
       <nav class="header-links" aria-label="External links">
         <a href="https://github.com/kishnak/trademind" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -140,7 +140,7 @@
       <article class="kpi-card">
         <span class="kpi-label">Combined Net P&amp;L (After Fees)</span>
         <strong id="kpi-net" class="kpi-value mono">—</strong>
-        <span id="kpi-fees-meta" class="kpi-meta">Upstox intraday fees deducted</span>
+        <span id="kpi-fees-meta" class="kpi-meta">Broker intraday fees deducted</span>
       </article>
       <article class="kpi-card">
         <span class="kpi-label">Best Sleeve (Sample)</span>
@@ -221,7 +221,7 @@
       <div class="panel-head panel-head-wrap">
         <div>
           <h2 id="trades-title">Closed Trade Sequence &amp; Slippage Audit</h2>
-          <p class="panel-sub">Every single trade with exact trigger price, entry fill, realistic Upstox fee, exit reason, and MAE/MFE excursion — no cherry-picking.</p>
+          <p class="panel-sub">Every single trade with exact trigger price, entry fill, realistic broker fee, exit reason, and MAE/MFE excursion — no cherry-picking.</p>
         </div>
         <div class="filters">
           <select id="filter-strategy" aria-label="Filter by strategy">
@@ -264,7 +264,7 @@
       <div class="panel-head">
         <div>
           <h2 id="options-title">Nifty 50 Options Shadow Sleeves (Live Chain Only)</h2>
-          <p class="panel-sub">Recorded strictly from live Upstox <code>/v2/option/chain</code> best bid/ask quotes (Budget-2026 STT 0.15% on sell premium). Dry-test replays intentionally omit options because historical option-chain quotes are not fabricated.</p>
+          <p class="panel-sub">Recorded strictly from live broker <code>/v2/option/chain</code> best bid/ask quotes (Budget-2026 STT 0.15% on sell premium). Dry-test replays intentionally omit options because historical option-chain quotes are not fabricated.</p>
         </div>
       </div>
       <div id="options-grid" class="options-grid">
@@ -289,16 +289,14 @@
           <h3>Capital &amp; Charge Model</h3>
           <ul>
             <li><strong>Cash equity sizing:</strong> ₹30,000 total, ₹15,000/slot, <strong>1× unleveraged cash</strong> (zero 5× MIS leverage).</li>
-            <li><strong>Upstox intraday fees:</strong> Brokerage <code>min(₹20, 0.03%)</code> per leg + STT <code>0.025%</code> sell + Exchange txn <code>0.00297%</code> + SEBI <code>₹10/cr</code> + Stamp <code>0.003%</code> buy + GST <code>18%</code>.</li>
+            <li><strong>Broker intraday fees:</strong> Brokerage <code>min(₹20, 0.03%)</code> per leg + STT <code>0.025%</code> sell + Exchange txn <code>0.00297%</code> + SEBI <code>₹10/cr</code> + Stamp <code>0.003%</code> buy + GST <code>18%</code>.</li>
             <li><strong>Ambiguous-bar rule:</strong> If a 5m bar hits both 15m High and 15m Low, the <code>P1 OCO</code> entry is skipped rather than assumed filled favorably.</li>
           </ul>
         </div>
         <div>
           <h3>Read-Only Data Pipeline</h3>
           <ul>
-            <li><strong>Market feed:</strong> Upstox read-only <code>UPSTOX_ANALYTICS_TOKEN</code> only — zero order placement endpoints, zero sandbox orders, zero live broker credentials.</li>
-            <li><strong>Cloud architecture:</strong> Render Free (Singapore) runs Mon–Fri 09:10–15:25 IST → Supabase Postgres (<code>ap-south-1</code>, RLS enabled, public read-only <code>anon</code> policy on non-replay rows) → Cloudflare Pages CDN.</li>
-            <li><strong>Keep-alive:</strong> Cloudflare Workers Cron triggers <code>GET /health</code> every 10 minutes during NSE hours (Mon–Fri 09:10–15:20 IST).</li>
+            <li><strong>Market feed:</strong> Read-only broker analytics token only — zero order placement endpoints, zero sandbox orders, zero live broker credentials.</li>
           </ul>
         </div>
       </div>
@@ -307,7 +305,7 @@
     <noscript>
       <section class="panel">
         <h2>5-Session Dry-Test Replay Summary (No-JS Fallback)</h2>
-        <p>JavaScript is disabled. Recent real NSE Nifty 50 5m candle replay (2026-12-22 to 2026-12-29, 34 trades, 1× cash ₹15,000/slot, Upstox fees + 1 bp/side slip): orb15_all50_blind +₹850.25 (10 trades, 70.0% WR), p1_oco +₹359.84 (3 trades), b1_d3_d2 +₹345.19 (6 trades), p1_chase_open +₹297.20 (3 trades), vwap_pullback_inplay +₹260.83 (3 trades), d3_gapup_fade −₹54.28 (1 trade), pdh_pdl_sweep −₹619.05 (8 trades).</p>
+        <p>JavaScript is disabled. Recent real NSE Nifty 50 5m candle replay (2026-12-22 to 2026-12-29, 34 trades, 1× cash ₹15,000/slot, broker fees + 1 bp/side slip): orb15_all50_blind +₹850.25 (10 trades, 70.0% WR), p1_oco +₹359.84 (3 trades), b1_d3_d2 +₹345.19 (6 trades), p1_chase_open +₹297.20 (3 trades), vwap_pullback_inplay +₹260.83 (3 trades), d3_gapup_fade −₹54.28 (1 trade), pdh_pdl_sweep −₹619.05 (8 trades).</p>
       </section>
     </noscript>
   </main>
