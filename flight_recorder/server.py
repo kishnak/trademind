@@ -808,7 +808,7 @@ def run_serve(
             today_iso = now.date().isoformat()
             hm = now.strftime("%H:%M")
             is_weekday = now.weekday() < 5
-            if is_weekday and "09:10" <= hm < "15:25" and last_session_run != today_iso:
+            if is_weekday and "09:00" <= hm < "15:25" and last_session_run != today_iso:
                 last_session_run = today_iso
                 try:
                     _run_live_session(

@@ -165,7 +165,7 @@
         banner.textContent = `Could not reach live feed (${state.live.error}). Switch to Dry-Test Replay (5 Days) to inspect sample runs.`;
       } else if (state.live.daily.length === 0 && liveTotal === 0) {
         banner.className = "mode-banner banner-waiting";
-        banner.innerHTML = `<strong>Live Forward Test awaiting first NSE session:</strong> Automated paper engine is scheduled for Mon–Fri 09:10–15:25 IST (zero real orders). Switch to <strong>Dry-Test Replay (5 Days)</strong> to inspect the latest 5 real NSE replay sessions.`;
+        banner.innerHTML = `<strong>Live Forward Test awaiting first NSE session:</strong> Automated paper engine is scheduled for Mon–Fri 09:00–15:25 IST (zero real orders). Switch to <strong>Dry-Test Replay (5 Days)</strong> to inspect the latest 5 real NSE replay sessions.`;
       } else {
         banner.className = "mode-banner banner-live";
         banner.innerHTML = `<strong>LIVE FORWARD PAPER TEST</strong> — Showing live non-replay paper-test records (<code>is_replay = false</code>). Last session: <strong>${esc(state.live.daily[0]?.session || "—")}</strong>.`;
@@ -186,7 +186,7 @@
     document.getElementById("kpi-sessions").textContent = String(ds.daily.length);
     document.getElementById("kpi-sessions-meta").textContent = ds.daily.length
       ? `${ds.daily[ds.daily.length - 1].session} → ${ds.daily[0].session}`
-      : "Awaiting 09:10 IST market open";
+      : "Awaiting 09:00 IST session start";
     document.getElementById("kpi-trades").textContent = String(tradesCount);
     document.getElementById("kpi-trades-meta").textContent = state.mode === "live"
       ? `${state.live.trades.length} cash · ${state.live.options.length} options`

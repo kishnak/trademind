@@ -1,7 +1,7 @@
 /**
  * Cloudflare Worker Cron keep-alive for TradeMind read-only paper server on Render Free.
- * Schedule (IST Mon-Fri 09:10-15:20 every 10 min -> UTC):
- *   - "40,50 3 * * 1-5"            (09:10, 09:20 IST)
+ * Schedule (IST Mon-Fri 08:50 pre-warm, 09:00-15:20 every 10 min -> UTC):
+ *   - "20,30,40,50 3 * * 1-5"      (08:50 pre-warm, 09:00, 09:10, 09:20 IST)
  *   - "*\/10 4-8 * * 1-5"          (09:30 .. 14:20 IST)
  *   - "0,10,20,30,40,50 9 * * 1-5" (14:30 .. 15:20 IST)
  */
