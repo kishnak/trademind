@@ -1,6 +1,6 @@
-# TradeMind Paper Lab (kishnaxai.in)
+# TradeMind Quant Lab (kishnaxai.in)
 
-> Transparent, read-only NSE paper trading research dashboard comparing 16 sleeves (7 intraday cash strategies at ₹30,000 / 1x unleveraged cash, 8 Nifty 50 options shadow strategies using live broker option-chain bid/ask quotes, and 1 frozen swing sleeve). Zero live orders. Not SEBI-registered investment advice.
+> Transparent, read-only NSE quantitative strategy research dashboard comparing 38+ strategies and 5 combined blends on a ₹1,00,000 capital base (2022–2026, 1,227 trading days) alongside live forward paper-testing logs. Zero live orders. Not SEBI-registered investment advice.
 
 ## Key URLs
 - Dashboard: https://trademind.kishnaxai.in/
@@ -8,12 +8,14 @@
 - Author portfolio: https://kishnaxai.in/
 - Sitemap: https://trademind.kishnaxai.in/sitemap.xml
 
-## Methodology Summary
-- Paper capital: ₹30,000 total (₹15,000/slot, 1x cash, no MIS leverage)
-- Fee model: Broker equity intraday fees (brokerage min(₹20, 0.03%) per leg, STT 0.025% sell, exchange txn 0.00297%, SEBI ₹10/cr, stamp 0.003% buy, 18% GST)
-- Slippage logging: Exact trigger price vs live best bid/ask quote and fill delta (bps)
-- Ambiguous-bar handling: If a 5m bar hits both 15m High and 15m Low, P1 OCO entry is skipped
-- Data separation: Historical dry-test replays are labeled `is_replay=true` and kept strictly separate from live forward-test rows (`is_replay=false`)
+## Headline 5-Year Backtest Results (₹1,00,000 Base, After Realistic Broker Fees)
+- S_Broad8_VolCap_23_26 (ETF rotation): +₹1,72,005 (+172.0%, fees ₹2,116, Gold/Silver tailwind caveat)
+- I_P1_OCO_1x_Compounded (Intraday cash, no leverage): +₹1,25,139 (+125.1%, DD 19.7%, 4/5 yrs green)
+- I_P1_OCO_1x_Top2 (₹50k/slot fixed): +₹75,009 (+75.0%, DD 14.3%, 4/5 yrs green, Feb 2023 = 36.7% of net)
+- I_Desk_B1_D3_D2 (₹50k/slot fixed): +₹52,066 (+52.1%, DD 11.8%, 5/5 yrs green)
+- BlendA_50Swing_50P1OCO (2023–26): +₹63,286 (+63.3%, 4/4 yrs green)
+- B_BuyHold_NIFTYBEES_23_26 (benchmark): +₹44,088 (+44.1%)
+- Losing controls kept visible: I_ORB15_OCO_All50_NoGap −₹43,203, I_VWAP_Pullback_InPlay −₹38,675, I_PDH_PDL_Sweep −₹1,19,037
 
 ## Legal Disclaimer
 Educational software engineering project only. Not SEBI-registered, not financial advice, no live money deployed.
