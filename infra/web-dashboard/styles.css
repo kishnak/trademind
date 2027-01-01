@@ -348,7 +348,79 @@ code {
 .pill-crimson { background: var(--crimson-bg); color: var(--crimson); }
 .pill-amber { background: var(--amber-bg); color: var(--amber); }
 .pill-blue { background: var(--blue-bg); color: var(--blue); }
+.pill-orange { background: rgba(249, 115, 22, 0.16); color: #fdba74; }
 .pill-muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+.mode-switch { flex-wrap: wrap; }
+.sub-switch {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.sub-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sub-btn:hover { color: var(--text); }
+.sub-btn.active {
+  background: #232b36;
+  color: var(--text);
+}
+
+.caveat-box {
+  background: #14171c;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-size: 0.83rem;
+  color: #cbd5e1;
+}
+.caveat-box strong.caveat-title { display: block; margin-bottom: 6px; color: #fcd34d; }
+.caveat-list { margin: 0; padding-left: 18px; }
+.caveat-list li { margin-bottom: 4px; }
+
+.swing-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.swing-kv {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.swing-kv span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.swing-kv strong { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; color: var(--text); }
+
+.group-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+}
+.tag-cash { background: var(--blue-bg); color: var(--blue); }
+.tag-swing { background: var(--emerald-bg); color: var(--emerald); }
+.tag-opt { background: var(--amber-bg); color: #fcd34d; }
 
 .options-grid {
   display: grid;

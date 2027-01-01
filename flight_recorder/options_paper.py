@@ -83,8 +83,8 @@ class OptionsShadowLedger:
         2. opt_short_straddle_sl50    (SHADOW_1.5L_MARGIN)
         3. opt_short_strangle_150_sl30 (SHADOW_1.2L_MARGIN)
         4. opt_iron_fly_200_sl30      (SHADOW_50K_MARGIN)
-        5. opt_long_straddle_nosl     (FITS_30K_LOW_DTE — buyer VRP/theta control)
-        6. opt_orb15_buy_atm          (FITS_30K — directional buyer control)
+        5. opt_long_straddle_nosl     (FITS_1L_LOW_DTE — buyer VRP/theta control)
+        6. opt_orb15_buy_atm          (FITS_1L_BUYER — directional buyer control)
       Weekly (carried across days via JSON state):
         7. opt_weekly_ic_300_500_sl2x (SHADOW_50K_MARGIN)
         8. opt_weekly_bps_150_350     (SHADOW_45K_MARGIN)
@@ -146,7 +146,7 @@ class OptionsShadowLedger:
             ("ss50", "opt_short_straddle_sl50", "SHADOW_1.5L_MARGIN", [(atm, "ce", -1), (atm, "pe", -1)], "leg_short", 0.50),
             ("strg150", "opt_short_strangle_150_sl30", "SHADOW_1.2L_MARGIN", [(atm + 150, "ce", -1), (atm - 150, "pe", -1)], "leg_short", 0.30),
             ("ifly200", "opt_iron_fly_200_sl30", "SHADOW_50K_MARGIN", [(atm, "ce", -1), (atm, "pe", -1), (atm + 200, "ce", 1), (atm - 200, "pe", 1)], "leg_short", 0.30),
-            ("lstraddle", "opt_long_straddle_nosl", "FITS_30K_LOW_DTE", [(atm, "ce", 1), (atm, "pe", 1)], "none", 0.0),
+            ("lstraddle", "opt_long_straddle_nosl", "FITS_1L_LOW_DTE", [(atm, "ce", 1), (atm, "pe", 1)], "none", 0.0),
         ]
         for k, nm, tier, spec, sm, sp in defs:
             p = self._open_spec(k, nm, tier, snap, ts_ist, spec, sl_mode=sm, sl_pct=sp)
@@ -175,7 +175,7 @@ class OptionsShadowLedger:
             return None
         tp = "ce" if direction == 1 else "pe"
         return self._open_spec(
-            "orb_buy", "opt_orb15_buy_atm", "FITS_30K", snap, ts_ist, [(atm, tp, 1)],
+            "orb_buy", "opt_orb15_buy_atm", "FITS_1L_BUYER", snap, ts_ist, [(atm, tp, 1)],
             sl_mode="spot", extra={"direction": direction, "sl_spot": sl_spot},
         )
 

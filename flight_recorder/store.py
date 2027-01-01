@@ -109,7 +109,7 @@ def build_scoreboard(base_dir: Path = DEFAULT_DIR, *, include_replay: bool = Fal
     stats: Dict[str, Dict[str, Any]] = defaultdict(lambda: {
         "trades": 0, "wins": 0, "gross": 0.0, "fees": 0.0, "net": 0.0,
         "slips": [], "win_sum": 0.0, "loss_sum": 0.0, "eq": 0.0, "pk": 0.0, "max_dd": 0.0,
-        "by_day": defaultdict(float), "tier": "CASH_30K",
+        "by_day": defaultdict(float), "tier": "CASH_1L",
     })
     sessions_seen = set()
     for p in sorted(Path(base_dir).glob("*.ndjson")):

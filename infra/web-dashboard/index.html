@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TradeMind — Live Read-Only NSE Paper Trading Lab | kishnaxai.in</title>
-  <meta name="description" content="Transparent read-only NSE intraday paper trading lab comparing 16 strategies (7 equity cash sleeves at Rs 30,000 1x cash, 8 Nifty 50 options shadow sleeves, and 1 frozen swing sleeve) with realistic broker fees, bid-ask slippage logs, and full trade sequences. Educational research only — not investment advice.">
+  <title>TradeMind — 16-Sleeve NSE Research &amp; Paper Lab (₹1,00,000) | kishnaxai.in</title>
+  <meta name="description" content="Transparent read-only NSE strategy research and paper trading lab comparing 16 sleeves across 3 groups at ₹1,00,000: 7 intraday cash sleeves (₹50k/slot, 1x cash), 1 frozen Core-3 ETF swing sleeve, and 8 Nifty 50 options shadow sleeves. Realistic fees, slippage stress, and 5-year (2022–2026) results. Not investment advice.">
   <meta name="robots" content="index, follow">
   <meta name="author" content="Kishna Kumar Kushwaha">
   <link rel="canonical" href="https://trademind.kishnaxai.in/">
@@ -13,14 +13,14 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TradeMind by kishnaxai.in">
-  <meta property="og:title" content="TradeMind — Read-Only NSE Paper Trading Lab & Slippage Audit">
-  <meta property="og:description" content="Side-by-side forward paper testing of 7 NSE intraday cash strategies and 8 Nifty 50 options shadow sleeves with realistic broker charges and bid-ask slippage tracking. Zero real orders.">
+  <meta property="og:title" content="TradeMind — 16 Sleeves, 3 Groups, ₹1,00,000 Read-Only NSE Lab">
+  <meta property="og:description" content="5-year (2022–2026) backtest and live forward paper testing for 7 intraday cash strategies, 1 Core-3 ETF swing sleeve, and 8 Nifty 50 options shadow sleeves with realistic fees and slippage stress.">
   <meta property="og:url" content="https://trademind.kishnaxai.in/">
   <meta property="og:image" content="https://trademind.kishnaxai.in/og-image.svg">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="TradeMind — Read-Only NSE Paper Trading Lab">
-  <meta name="twitter:description" content="Daily snapshots, side-by-side strategy scoreboard, and closed trade sequences with realistic broker fees and slippage logs. Educational research only.">
+  <meta name="twitter:title" content="TradeMind — 16-Sleeve NSE Paper Lab (₹1L)">
+  <meta name="twitter:description" content="Intraday cash, ETF swing, and Nifty 50 options shadow results on a ₹1,00,000 capital basis with realistic fees and slippage stress. Educational research only.">
   <meta name="twitter:image" content="https://trademind.kishnaxai.in/og-image.svg">
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -39,7 +39,7 @@
         "url": "https://trademind.kishnaxai.in/",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
-        "description": "Public read-only NSE paper trading research dashboard logging daily market breadth, strategy comparisons, realistic broker fees, bid-ask slippage, and full closed trade sequences. Zero live orders and not investment advice.",
+        "description": "Public read-only NSE strategy research and paper trading dashboard comparing 7 intraday cash sleeves, 1 frozen Core-3 ETF swing sleeve, and 8 Nifty 50 options shadow sleeves on a ₹1,00,000 basis with realistic fees, slippage stress, and year-by-year results. Zero live orders and not investment advice.",
         "author": {
           "@type": "Person",
           "name": "Kishna Kumar Kushwaha",
@@ -51,18 +51,8 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "kishnaxai.in",
-            "item": "https://kishnaxai.in/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "TradeMind Paper Lab",
-            "item": "https://trademind.kishnaxai.in/"
-          }
+          { "@type": "ListItem", "position": 1, "name": "kishnaxai.in", "item": "https://kishnaxai.in/" },
+          { "@type": "ListItem", "position": 2, "name": "TradeMind Paper Lab", "item": "https://trademind.kishnaxai.in/" }
         ]
       }
     ]
@@ -83,9 +73,9 @@
             <path d="M6 21L12 15L16.5 18.5L25.5 9.5" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="25.5" cy="9.5" r="2.2" fill="#10B981"/>
           </svg>
-          <span>TradeMind<span class="brand-sub">Paper Lab</span></span>
+          <span>TradeMind<span class="brand-sub">₹1L Lab</span></span>
         </a>
-        <p class="tagline">Broad NSE intraday forward-testing ledger with realistic broker fees &amp; live bid-ask slippage audit.</p>
+        <p class="tagline">All 3 strategy groups (Intraday Cash · Swing ETF · Nifty Options Shadow) on a ₹1,00,000 basis with realistic fees &amp; slippage stress.</p>
       </div>
       <nav class="header-links" aria-label="External links">
         <a href="https://github.com/kishnak/trademind" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -99,186 +89,381 @@
   <main class="container">
     <section class="hero-controls" aria-label="Dataset mode">
       <div>
-        <h1 class="page-title">NSE Strategy Comparison &amp; Slippage Ledger</h1>
+        <h1 class="page-title">NSE 16-Sleeve Lab · ₹1,00,000 Basis</h1>
         <p class="hero-desc">
-          Compares <strong>7 intraday cash sleeves</strong> (<code>₹30,000</code> · <code>₹15k/slot</code> · <code>1×</code> unleveraged cash),
-          <strong>8 Nifty 50 options shadow sleeves</strong> (live chain bid/ask only), and <strong>1 frozen swing sleeve</strong> side by side — keeping both winners and losing controls visible.
+          Compares all 3 groups side by side without hiding losers or summing opposing sleeves:
+          <strong>7 intraday cash sleeves</strong> (<code>₹50k/slot</code>, <code>1×</code> cash),
+          <strong>1 frozen Core-3 ETF swing sleeve</strong> (+ modes), and
+          <strong>8 Nifty 50 options shadow sleeves</strong> (<code>1 lot = 65 qty</code>).
         </p>
       </div>
       <div class="mode-switch" role="tablist" aria-label="Select dataset">
+        <button id="tab-bt" class="mode-btn active" role="tab" aria-selected="true" type="button">
+          5Y Backtest (₹1L)
+          <span class="pill pill-emerald">16</span>
+        </button>
         <button id="tab-live" class="mode-btn" role="tab" aria-selected="false" type="button">
           Live Forward Test
           <span id="live-count-badge" class="pill pill-muted">0</span>
         </button>
-        <button id="tab-replay" class="mode-btn active" role="tab" aria-selected="true" type="button">
-          Dry-Test Replay (5 Days)
+        <button id="tab-replay" class="mode-btn" role="tab" aria-selected="false" type="button">
+          Dry-Test Replay (5d)
           <span id="replay-count-badge" class="pill pill-amber">34</span>
         </button>
       </div>
     </section>
 
-    <div id="mode-banner" class="mode-banner banner-replay" role="status">
-      Loading dataset status…
+    <div id="mode-banner" class="mode-banner banner-live" role="status">
+      Loading dataset…
     </div>
 
-    <section class="kpi-grid" aria-label="Summary KPIs">
-      <article class="kpi-card">
-        <span class="kpi-label">Paper Capital (Cash)</span>
-        <strong class="kpi-value mono">₹30,000</strong>
-        <span class="kpi-meta">₹15k/slot · 1× cash (no MIS leverage)</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Sessions Logged</span>
-        <strong id="kpi-sessions" class="kpi-value mono">—</strong>
-        <span id="kpi-sessions-meta" class="kpi-meta">Mon–Fri NSE 09:15–15:25 IST</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Closed Trades</span>
-        <strong id="kpi-trades" class="kpi-value mono">—</strong>
-        <span id="kpi-trades-meta" class="kpi-meta">Across all active sleeves</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Combined Net P&amp;L (After Fees)</span>
-        <strong id="kpi-net" class="kpi-value mono">—</strong>
-        <span id="kpi-fees-meta" class="kpi-meta">Broker intraday fees deducted</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Best Sleeve (Sample)</span>
-        <strong id="kpi-best" class="kpi-value mono">—</strong>
-        <span id="kpi-best-meta" class="kpi-meta">Small sample = COLLECTING</span>
-      </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Avg Entry Slippage</span>
-        <strong id="kpi-slip" class="kpi-value mono">—</strong>
-        <span id="kpi-slip-meta" class="kpi-meta">vs trigger price (bps)</span>
-      </article>
-    </section>
+    <!-- ================================================================ -->
+    <!-- VIEW 1: 5-YEAR BACKTEST (ALL 3 GROUPS AT ₹1,00,000)              -->
+    <!-- ================================================================ -->
+    <div id="view-bt">
+      <section class="kpi-grid" aria-label="5-Year Backtest Summary KPIs">
+        <article class="kpi-card">
+          <span class="kpi-label">Capital Basis</span>
+          <strong class="kpi-value mono">₹1,00,000</strong>
+          <span class="kpi-meta">₹50k/slot × 2 (1× cash) · ETF 100%</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Total Sleeves</span>
+          <strong class="kpi-value mono">16</strong>
+          <span class="kpi-meta">7 Cash · 1 Swing · 8 Options</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Best Intraday Cash</span>
+          <strong id="bt-kpi-cash" class="kpi-value mono pos">—</strong>
+          <span id="bt-kpi-cash-meta" class="kpi-meta">2022–2026 (1,227d)</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Swing Core-3 Default</span>
+          <strong id="bt-kpi-swing" class="kpi-value mono pos">—</strong>
+          <span id="bt-kpi-swing-meta" class="kpi-meta">2023–2026 (2022 warmup)</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Best Option ≤₹1L</span>
+          <strong id="bt-kpi-opt" class="kpi-value mono">—</strong>
+          <span id="bt-kpi-opt-meta" class="kpi-meta">Modeled BS-76 · 0.91× VIX</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Backtest Span</span>
+          <strong id="bt-kpi-span" class="kpi-value mono">2022–26</strong>
+          <span id="bt-kpi-span-meta" class="kpi-meta">1,227 NSE trading days</span>
+        </article>
+      </section>
 
-    <section class="panel" aria-labelledby="scoreboard-title">
-      <div class="panel-head">
-        <div>
-          <h2 id="scoreboard-title">Side-by-Side Strategy Scoreboard</h2>
-          <p class="panel-sub">Status labels are data-driven: <code>COLLECTING</code> (&lt;15 trades), <code>LOSING</code> (net ≤ 0), <code>PROMISING</code> (PF ≥ 1.2 &amp; slip ≤ 4 bp), else <code>MIXED_WATCH</code>.</p>
-        </div>
-        <span id="data-updated" class="muted mono small">—</span>
+      <div class="caveat-box" role="note">
+        <strong class="caveat-title">4 Honest Reading Rules (Zero Hype)</strong>
+        <ul class="caveat-list">
+          <li><strong>No fake combined total:</strong> Opposing and overlapping sleeves (e.g. long vs short straddle, overlapping cash symbols) are <em>never</em> summed into one artificial P&amp;L.</li>
+          <li><strong>Options are modeled (not broker fills):</strong> Historical broker option-chain data requires paid archives, so 5Y options use Black-76 theoretical pricing on real Nifty 50 5m + India VIX 5m candles (<code>trading-day variance 0.58</code>, lot <code>65</code>, Budget-2026 STT <code>0.15%</code>). Default <code>0.91× VIX</code> matches live chain IV calibration.</li>
+          <li><strong>3 short-vol options exceed ₹1L margin:</strong> <code>opt_short_straddle_sl25/sl50</code> (~₹1.4L–1.8L) and <code>opt_short_strangle_150_sl30</code> (~₹1.1L–1.5L) are shown strictly for reference with <code>NO (&gt;₹1L)</code> badges.</li>
+          <li><strong>Slippage &amp; warmup matter:</strong> Cash sleeves show both <code>1bp</code> and <code>3bp</code> slippage; Swing Core-3 uses <code>2022</code> as its causal <code>200-DMA</code> warmup (active trading <code>2023–2026</code>).</li>
+        </ul>
       </div>
-      <div class="chart-wrap" id="pnl-chart" aria-label="Net P&L by strategy bar chart"></div>
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th class="sticky-col">Strategy</th>
-              <th>Tier</th>
-              <th class="num">Trades</th>
-              <th class="num">WR%</th>
-              <th class="num">PF</th>
-              <th class="num">Avg Slip (bp)</th>
-              <th class="num">Fees ₹</th>
-              <th class="num">Net ₹</th>
-              <th class="num">Green Days</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="scoreboard-body">
-            <tr><td colspan="10" class="empty-cell">Loading scoreboard…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
 
-    <section class="panel" aria-labelledby="daily-title">
-      <div class="panel-head">
-        <div>
-          <h2 id="daily-title">Daily Testing Snapshots &amp; Market Breadth</h2>
-          <p class="panel-sub">One row per NSE trading session showing Nifty 15m move, Adv/Dec breadth, scanner picks, and skip reasons (<code>low_gap</code>, <code>low_rvol</code>) to prove selection discipline.</p>
+      <!-- GROUP 1: INTRADAY CASH (7) -->
+      <section class="panel" aria-labelledby="bt-cash-title">
+        <div class="panel-head">
+          <div>
+            <span class="group-tag tag-cash">Group 1 · Intraday Cash Equity</span>
+            <h2 id="bt-cash-title">7 Intraday Cash Sleeves (₹1,00,000 · ₹50k/slot · 1× Cash)</h2>
+            <p class="panel-sub">2022–2026 (1,227 NSE trading days). Realistic broker intraday fees deducted. Winning strategies and losing controls shown side by side.</p>
+          </div>
+          <span id="bt-updated" class="muted mono small">—</span>
         </div>
-      </div>
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th class="sticky-col">Session</th>
-              <th class="num">Nifty Spot</th>
-              <th class="num">15m Move</th>
-              <th class="num">VIX</th>
-              <th>Adv / Dec</th>
-              <th class="num">Med |Gap|</th>
-              <th class="num">Med RVOL</th>
-              <th class="num">Trades</th>
-              <th>Top Scanner Pick</th>
-              <th>Skip Counts</th>
-              <th class="num">Day Net ₹</th>
-            </tr>
-          </thead>
-          <tbody id="daily-body">
-            <tr><td colspan="11" class="empty-cell">Loading daily snapshots…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <div class="chart-wrap" id="bt-cash-chart" aria-label="Intraday cash 5-year net P&L chart"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="sticky-col">Sleeve</th>
+                <th class="num">Trades</th>
+                <th class="num">WR%</th>
+                <th class="num">PF</th>
+                <th class="num">Fees ₹</th>
+                <th class="num">Net 1bp ₹</th>
+                <th class="num">Net 3bp ₹</th>
+                <th class="num">DD%</th>
+                <th class="num">t-stat</th>
+                <th class="num">Yr+</th>
+                <th class="num">2022</th>
+                <th class="num">2023</th>
+                <th class="num">2024</th>
+                <th class="num">2025</th>
+                <th class="num">2026</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bt-cash-body">
+              <tr><td colspan="16" class="empty-cell">Loading intraday cash 5Y results…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <section class="panel" aria-labelledby="trades-title">
-      <div class="panel-head panel-head-wrap">
-        <div>
-          <h2 id="trades-title">Closed Trade Sequence &amp; Slippage Audit</h2>
-          <p class="panel-sub">Every single trade with exact trigger price, entry fill, realistic broker fee, exit reason, and MAE/MFE excursion — no cherry-picking.</p>
+      <!-- GROUP 2: SWING ETF ROTATION (1 FROZEN + MODES + BENCHMARK) -->
+      <section class="panel" aria-labelledby="bt-swing-title">
+        <div class="panel-head">
+          <div>
+            <span class="group-tag tag-swing">Group 2 · Swing ETF Rotation (Frozen)</span>
+            <h2 id="bt-swing-title">Core-3 ETF Swing (₹1,00,000 · 2023–2026 Active)</h2>
+            <p class="panel-sub"><code>swing_readonly</code> (<code>vol_capped</code>) is the live read-only default. <code>2022</code> is used for causal 200-DMA warmup; 10 bp/side slip + delivery STT/DP fees deducted. <code>top2_capped</code>, <code>top1</code>, and <code>NIFTYBEES B&amp;H</code> shown for context.</p>
+          </div>
         </div>
-        <div class="filters">
-          <select id="filter-strategy" aria-label="Filter by strategy">
-            <option value="">All strategies</option>
-          </select>
-          <input id="filter-search" type="search" placeholder="Search symbol (e.g. SBIN)" aria-label="Search symbol">
+        <div class="chart-wrap" id="bt-swing-chart" aria-label="Swing ETF net P&L chart"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="sticky-col">Sleeve / Mode</th>
+                <th class="num">RT</th>
+                <th class="num">Fees ₹</th>
+                <th class="num">Net 0% Cash ₹</th>
+                <th class="num">Ret%</th>
+                <th class="num">Net 6.5% Cash ₹</th>
+                <th class="num">DD%</th>
+                <th class="num">vs Nifty50</th>
+                <th class="num">Yr+</th>
+                <th class="num">2022</th>
+                <th class="num">2023</th>
+                <th class="num">2024</th>
+                <th class="num">2025</th>
+                <th class="num">2026</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bt-swing-body">
+              <tr><td colspan="15" class="empty-cell">Loading swing 5Y results…</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th class="sticky-col">Session</th>
-              <th>Strategy</th>
-              <th>Symbol</th>
-              <th>Side</th>
-              <th class="num">Qty</th>
-              <th>Entry T</th>
-              <th class="num">Trigger</th>
-              <th>Bid / Ask</th>
-              <th class="num">Fill</th>
-              <th class="num">Slip (bp)</th>
-              <th>Exit T</th>
-              <th class="num">Exit Px</th>
-              <th>Reason</th>
-              <th class="num">Fee ₹</th>
-              <th class="num">Net ₹</th>
-              <th>MAE / MFE (bp)</th>
-            </tr>
-          </thead>
-          <tbody id="trades-body">
-            <tr><td colspan="16" class="empty-cell">Loading trade sequence…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p id="trades-count-note" class="muted small table-foot"></p>
-    </section>
+      </section>
 
-    <section class="panel" aria-labelledby="options-title">
-      <div class="panel-head">
-        <div>
-          <h2 id="options-title">Nifty 50 Options Shadow Sleeves (Live Chain Only)</h2>
-          <p class="panel-sub">Recorded strictly from live broker <code>/v2/option/chain</code> best bid/ask quotes (Budget-2026 STT 0.15% on sell premium). Dry-test replays intentionally omit options because historical option-chain quotes are not fabricated.</p>
+      <!-- GROUP 3: NIFTY 50 OPTIONS SHADOW (8) -->
+      <section class="panel" aria-labelledby="bt-opt-title">
+        <div class="panel-head panel-head-wrap">
+          <div>
+            <span class="group-tag tag-opt">Group 3 · Nifty 50 Options Shadow (Modeled BS-76)</span>
+            <h2 id="bt-opt-title">8 Nifty 50 Options Sleeves (1 Lot = 65 · Budget-2026 STT 0.15%)</h2>
+            <p class="panel-sub">2022–2026 theoretical Black-76 backtest on real 5m Nifty + India VIX candles (<strong>NOT broker option fills</strong>). Switch IV calibration below to compare conservative live-chain fit (<code>0.91× VIX</code>) vs raw VIX (<code>1.0×</code>).</p>
+          </div>
+          <div class="sub-switch" role="group" aria-label="Options IV Calibration">
+            <button id="iv-091" class="sub-btn active" type="button">0.91× VIX (Live Fit)</button>
+            <button id="iv-100" class="sub-btn" type="button">1.0× VIX</button>
+          </div>
         </div>
-      </div>
-      <div id="options-grid" class="options-grid">
-        <div class="opt-card"><strong>opt_short_straddle_sl25</strong><span class="pill pill-muted">SHADOW_1.5L_MARGIN</span><p>ATM CE+PE short, 25% leg SL, 09:20–15:15 IST.</p></div>
-        <div class="opt-card"><strong>opt_short_straddle_sl50</strong><span class="pill pill-muted">SHADOW_1.5L_MARGIN</span><p>ATM CE+PE short, 50% wider leg SL comparison.</p></div>
-        <div class="opt-card"><strong>opt_short_strangle_150_sl30</strong><span class="pill pill-muted">SHADOW_1.2L_MARGIN</span><p>ATM ±150 short strangle, 30% leg SL.</p></div>
-        <div class="opt-card"><strong>opt_iron_fly_200_sl30</strong><span class="pill pill-muted">SHADOW_50K_MARGIN</span><p>ATM straddle + ±200 protective wings (4-leg fee drag test).</p></div>
-        <div class="opt-card"><strong>opt_long_straddle_nosl</strong><span class="pill pill-emerald">FITS_30K_LOW_DTE</span><p>ATM CE+PE buyer theta/VRP control.</p></div>
-        <div class="opt-card"><strong>opt_orb15_buy_atm</strong><span class="pill pill-emerald">FITS_30K</span><p>Nifty 15m ORB directional ATM option buyer control.</p></div>
-        <div class="opt-card"><strong>opt_weekly_ic_300_500_sl2x</strong><span class="pill pill-muted">SHADOW_50K_MARGIN</span><p>Multi-day carried weekly iron condor, 2× combined credit SL.</p></div>
-        <div class="opt-card"><strong>opt_weekly_bps_150_350</strong><span class="pill pill-muted">SHADOW_45K_MARGIN</span><p>Multi-day carried weekly bull put spread.</p></div>
-      </div>
-      <div id="live-options-trades" class="table-scroll" hidden></div>
-    </section>
+        <div class="chart-wrap" id="bt-opt-chart" aria-label="Nifty options 5-year net P&L chart"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="sticky-col">Sleeve</th>
+                <th>Fits ₹1L?</th>
+                <th>Margin Est.</th>
+                <th class="num">Tr</th>
+                <th class="num">WR%</th>
+                <th class="num">PF</th>
+                <th class="num">Fees ₹</th>
+                <th class="num">Net Base ₹</th>
+                <th class="num">Net Stress ₹</th>
+                <th class="num">Max DD ₹</th>
+                <th class="num">t-stat</th>
+                <th class="num">Yr+</th>
+                <th class="num">2022</th>
+                <th class="num">2023</th>
+                <th class="num">2024</th>
+                <th class="num">2025</th>
+                <th class="num">2026</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bt-opt-body">
+              <tr><td colspan="18" class="empty-cell">Loading options 5Y results…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="bt-opt-note" class="muted small table-foot"></p>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 2: LIVE FORWARD TEST / DRY-TEST REPLAY                      -->
+    <!-- ================================================================ -->
+    <div id="view-session" hidden>
+      <section class="kpi-grid" aria-label="Session Summary KPIs">
+        <article class="kpi-card">
+          <span class="kpi-label">Cash Sizing Config</span>
+          <strong class="kpi-value mono">₹1,00,000</strong>
+          <span id="kpi-cap-meta" class="kpi-meta">₹50k/slot × 2 · 1× cash (pre-2027-01-04 was ₹30k)</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Sessions Logged</span>
+          <strong id="kpi-sessions" class="kpi-value mono">—</strong>
+          <span id="kpi-sessions-meta" class="kpi-meta">Mon–Fri NSE 09:15–15:25 IST</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Closed Trades</span>
+          <strong id="kpi-trades" class="kpi-value mono">—</strong>
+          <span id="kpi-trades-meta" class="kpi-meta">Cash &amp; options counted separately</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Cash Sleeves Sum (Ref)</span>
+          <strong id="kpi-cash-net" class="kpi-value mono">—</strong>
+          <span id="kpi-cash-fees-meta" class="kpi-meta">7 overlapping sleeves</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Options Shadow Sum (Ref)</span>
+          <strong id="kpi-opt-net" class="kpi-value mono">—</strong>
+          <span id="kpi-opt-fees-meta" class="kpi-meta">Fixed 1-lot · ₹1.5L–₹4L+ margin</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Avg Entry Slippage</span>
+          <strong id="kpi-slip" class="kpi-value mono">—</strong>
+          <span id="kpi-slip-meta" class="kpi-meta">vs trigger price (bps)</span>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="scoreboard-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="scoreboard-title">Side-by-Side Strategy Scoreboard</h2>
+            <p class="panel-sub">Opposing/overlapping sleeves are never summed into one headline P&amp;L. Labels: <code>COLLECTING</code> (&lt;15 trades), <code>LOSING</code> (net ≤ 0), <code>PROMISING</code> (PF ≥ 1.2 &amp; slip ≤ 4 bp), else <code>MIXED_WATCH</code>.</p>
+          </div>
+          <span id="data-updated" class="muted mono small">—</span>
+        </div>
+        <div class="chart-wrap" id="pnl-chart" aria-label="Net P&L by strategy bar chart"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="sticky-col">Strategy</th>
+                <th>Tier</th>
+                <th class="num">Trades</th>
+                <th class="num">WR%</th>
+                <th class="num">PF</th>
+                <th class="num">Avg Slip (bp)</th>
+                <th class="num">Fees ₹</th>
+                <th class="num">Net ₹</th>
+                <th class="num">Green Days</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-body">
+              <tr><td colspan="10" class="empty-cell">Loading scoreboard…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="swing-live-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="swing-live-title">Swing Sleeve Snapshot (Frozen Read-Only)</h2>
+            <p class="panel-sub">Latest read-only snapshot from the frozen Core-3 ETF swing ledger logged alongside daily intraday runs.</p>
+          </div>
+        </div>
+        <div id="swing-live-body" class="swing-strip">
+          <div class="swing-kv"><span>Status</span><strong>No snapshot logged yet</strong></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="daily-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="daily-title">Daily Testing Snapshots &amp; Market Breadth</h2>
+            <p class="panel-sub">One row per NSE trading session showing Nifty 15m move, Adv/Dec breadth, scanner picks, and skip reasons.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="sticky-col">Session</th>
+                <th class="num">Nifty Spot</th>
+                <th class="num">15m Move</th>
+                <th class="num">VIX</th>
+                <th>Adv / Dec</th>
+                <th class="num">Med |Gap|</th>
+                <th class="num">Med RVOL</th>
+                <th class="num">Trades</th>
+                <th>Top Scanner Pick</th>
+                <th>Skip Counts</th>
+                <th class="num">Cash Sum ₹</th>
+              </tr>
+            </thead>
+            <tbody id="daily-body">
+              <tr><td colspan="11" class="empty-cell">Loading daily snapshots…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="trades-title">
+        <div class="panel-head panel-head-wrap">
+          <div>
+            <h2 id="trades-title">Closed Cash Trade Sequence &amp; Slippage Audit</h2>
+            <p class="panel-sub">Every cash trade with trigger price, entry fill, realistic broker fee, exit reason, and MAE/MFE excursion.</p>
+          </div>
+          <div class="filters">
+            <select id="filter-strategy" aria-label="Filter by strategy">
+              <option value="">All strategies</option>
+            </select>
+            <input id="filter-search" type="search" placeholder="Search symbol (e.g. SBIN)" aria-label="Search symbol">
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="sticky-col">Session</th>
+                <th>Strategy</th>
+                <th>Symbol</th>
+                <th>Side</th>
+                <th class="num">Qty</th>
+                <th>Entry T</th>
+                <th class="num">Trigger</th>
+                <th>Bid / Ask</th>
+                <th class="num">Fill</th>
+                <th class="num">Slip (bp)</th>
+                <th>Exit T</th>
+                <th class="num">Exit Px</th>
+                <th>Reason</th>
+                <th class="num">Fee ₹</th>
+                <th class="num">Net ₹</th>
+                <th>MAE / MFE (bp)</th>
+              </tr>
+            </thead>
+            <tbody id="trades-body">
+              <tr><td colspan="16" class="empty-cell">Loading trade sequence…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="trades-count-note" class="muted small table-foot"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="options-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="options-title">Nifty 50 Options Shadow Sleeves (Live Chain Only)</h2>
+            <p class="panel-sub">Recorded strictly from live broker option-chain best bid/ask quotes (Budget-2026 STT 0.15% on sell premium). Historical 5-day replays omit options rather than fabricating fills.</p>
+          </div>
+        </div>
+        <div id="options-grid" class="options-grid">
+          <div class="opt-card"><strong>opt_short_straddle_sl25</strong><span class="pill pill-orange">SHADOW_1.5L_MARGIN</span><p>ATM CE+PE short, 25% leg SL, 09:20–15:15 IST.</p></div>
+          <div class="opt-card"><strong>opt_short_straddle_sl50</strong><span class="pill pill-orange">SHADOW_1.5L_MARGIN</span><p>ATM CE+PE short, 50% wider leg SL comparison.</p></div>
+          <div class="opt-card"><strong>opt_short_strangle_150_sl30</strong><span class="pill pill-orange">SHADOW_1.2L_MARGIN</span><p>ATM ±150 short strangle, 30% leg SL.</p></div>
+          <div class="opt-card"><strong>opt_iron_fly_200_sl30</strong><span class="pill pill-emerald">FITS_1L (~₹35k–50k)</span><p>ATM straddle + ±200 wings (4-leg fee drag test).</p></div>
+          <div class="opt-card"><strong>opt_long_straddle_nosl</strong><span class="pill pill-emerald">FITS_1L_LOW_DTE</span><p>ATM CE+PE buyer theta/VRP control.</p></div>
+          <div class="opt-card"><strong>opt_orb15_buy_atm</strong><span class="pill pill-emerald">FITS_1L_BUYER</span><p>Nifty 15m ORB directional ATM option buyer control.</p></div>
+          <div class="opt-card"><strong>opt_weekly_ic_300_500_sl2x</strong><span class="pill pill-emerald">FITS_1L (~₹35k–50k)</span><p>Multi-day carried weekly iron condor, 2× credit SL.</p></div>
+          <div class="opt-card"><strong>opt_weekly_bps_150_350</strong><span class="pill pill-emerald">FITS_1L (~₹25k–40k)</span><p>Multi-day carried weekly bull put spread.</p></div>
+        </div>
+        <div id="live-options-trades" class="table-scroll" hidden></div>
+      </section>
+    </div>
 
     <section id="methodology" class="panel" aria-labelledby="method-title">
       <div class="panel-head">
@@ -288,15 +473,17 @@
         <div>
           <h3>Capital &amp; Charge Model</h3>
           <ul>
-            <li><strong>Cash equity sizing:</strong> ₹30,000 total, ₹15,000/slot, <strong>1× unleveraged cash</strong> (zero 5× MIS leverage).</li>
-            <li><strong>Broker intraday fees:</strong> Brokerage <code>min(₹20, 0.03%)</code> per leg + STT <code>0.025%</code> sell + Exchange txn <code>0.00297%</code> + SEBI <code>₹10/cr</code> + Stamp <code>0.003%</code> buy + GST <code>18%</code>.</li>
-            <li><strong>Ambiguous-bar rule:</strong> If a 5m bar hits both 15m High and 15m Low, the <code>P1 OCO</code> entry is skipped rather than assumed filled favorably.</li>
+            <li><strong>Intraday cash sizing:</strong> ₹1,00,000 total, ₹50,000/slot, <strong>1× unleveraged cash</strong> (zero MIS leverage). Earlier live rows before 2027-01-04 used ₹30,000 (₹15k/slot).</li>
+            <li><strong>Equity intraday fees:</strong> Brokerage <code>min(₹20, 0.03%)</code>/leg + STT <code>0.025%</code> sell + Exchange txn <code>0.00297%</code> + SEBI <code>₹10/cr</code> + Stamp <code>0.003%</code> buy + GST <code>18%</code>.</li>
+            <li><strong>Options charges:</strong> Flat <code>₹20</code>/order + Budget-2026 STT <code>0.15%</code> on sell premium + Exchange/SEBI/Stamp + GST <code>18%</code> (lot <code>65</code>).</li>
+            <li><strong>Swing delivery fees:</strong> Realistic delivery STT/DP charges + conservative <code>10 bp/side</code> slippage.</li>
           </ul>
         </div>
         <div>
           <h3>Read-Only Data Pipeline</h3>
           <ul>
             <li><strong>Market feed:</strong> Read-only broker analytics token only — zero order placement endpoints, zero sandbox orders, zero live broker credentials.</li>
+            <li><strong>Strict data separation:</strong> 5Y backtest (static JSON), 5-day dry-test replay (<code>is_replay=true</code>), and live forward paper rows (<code>is_replay=false</code>) stay strictly separated.</li>
           </ul>
         </div>
       </div>
@@ -304,8 +491,8 @@
 
     <noscript>
       <section class="panel">
-        <h2>5-Session Dry-Test Replay Summary (No-JS Fallback)</h2>
-        <p>JavaScript is disabled. Recent real NSE Nifty 50 5m candle replay (2026-12-22 to 2026-12-29, 34 trades, 1× cash ₹15,000/slot, broker fees + 1 bp/side slip): orb15_all50_blind +₹850.25 (10 trades, 70.0% WR), p1_oco +₹359.84 (3 trades), b1_d3_d2 +₹345.19 (6 trades), p1_chase_open +₹297.20 (3 trades), vwap_pullback_inplay +₹260.83 (3 trades), d3_gapup_fade −₹54.28 (1 trade), pdh_pdl_sweep −₹619.05 (8 trades).</p>
+        <h2>5-Year ₹1,00,000 Summary (No-JS Fallback)</h2>
+        <p>JavaScript is disabled. 2022–2026 ₹1,00,000 summary — Intraday Cash (1× cash, 1bp/3bp): p1_oco +₹75,009 / +₹41,533, b1_d3_d2 +₹52,066 / +₹24,081, p1_chase_open +₹46,208 / +₹12,739, d3_gapup_fade +₹27,822 / +₹16,417, vwap_pullback_inplay −₹38,675, orb15_all50_blind −₹59,185, pdh_pdl_sweep −₹1,19,037. Swing Core-3 (2023–2026): swing_readonly (vol_capped) +₹66,892 (0% cash) / +₹77,457 (6.5% cash). Options (modeled Black-76, 0.91× VIX, lot 65): opt_weekly_ic_300_500_sl2x +₹41,981, opt_weekly_bps_150_350 +₹2,145, opt_iron_fly_200_sl30 −₹1,09,795, opt_orb15_buy_atm −₹1,39,736, opt_long_straddle_nosl −₹5,65,681. Over ₹1L margin reference: short_straddle_sl25 +₹3,19,838, sl50 +₹3,38,145, short_strangle_150_sl30 +₹83,124.</p>
       </section>
     </noscript>
   </main>
@@ -313,10 +500,10 @@
   <footer id="disclaimer" class="site-footer">
     <div class="container">
       <div class="disclaimer-box">
-        <strong>Important Legal &amp; SEBI Disclaimer:</strong> TradeMind Paper Lab is an independent, read-only software engineering and quantitative research project built by Kishna Kumar Kushwaha (<a href="https://kishnaxai.in" target="_blank" rel="noopener noreferrer">kishnaxai.in</a>). It is <strong>not registered with SEBI</strong> as an Investment Advisor or Research Analyst. Nothing displayed here constitutes financial advice, stock recommendations, buy/sell tips, or solicitation to trade. All equity and options figures shown are <strong>simulated paper trades</strong> with zero real money deployed. Historical replays (dry tests) and forward paper logs do not guarantee future market performance, and real-market liquidity, slippage, taxes, and execution delays can differ materially. Consult a SEBI-registered advisor before investing or trading.
+        <strong>Important Legal &amp; SEBI Disclaimer:</strong> TradeMind Paper Lab is an independent, read-only software engineering and quantitative research project built by Kishna Kumar Kushwaha (<a href="https://kishnaxai.in" target="_blank" rel="noopener noreferrer">kishnaxai.in</a>). It is <strong>not registered with SEBI</strong> as an Investment Advisor or Research Analyst. Nothing displayed here constitutes financial advice, stock recommendations, buy/sell tips, or solicitation to trade. All equity, swing, and options figures shown are <strong>simulated backtests or paper trades</strong> with zero real money deployed. Past or simulated results do not guarantee future performance, and real-market liquidity, slippage, taxes, and execution delays can differ materially. Consult a SEBI-registered advisor before investing or trading.
       </div>
       <div class="footer-meta">
-        <span>Privacy: Zero cookies, zero analytics trackers, zero personal data collected. Public dashboard displays strictly read-only, non-replay paper-test records.</span>
+        <span>Privacy: Zero cookies, zero analytics trackers, zero personal data collected. Public dashboard displays strictly read-only, non-replay paper-test records and static research data.</span>
         <span>Source: <a href="https://github.com/kishnak/trademind" target="_blank" rel="noopener noreferrer">github.com/kishnak/trademind</a></span>
       </div>
     </div>

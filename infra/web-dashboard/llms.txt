@@ -1,6 +1,6 @@
 # TradeMind Paper Lab (kishnaxai.in)
 
-> Transparent, read-only NSE paper trading research dashboard comparing 16 sleeves (7 intraday cash strategies at ₹30,000 / 1x unleveraged cash, 8 Nifty 50 options shadow strategies using live broker option-chain bid/ask quotes, and 1 frozen swing sleeve). Zero live orders. Not SEBI-registered investment advice.
+> Transparent, read-only NSE research and paper trading dashboard comparing all 16 sleeves across 3 groups on a ₹1,00,000 capital basis: 7 intraday cash equity strategies (₹50k/slot, 1× unleveraged cash), 8 Nifty 50 options shadow strategies (1 lot = 65 qty, Budget-2026 STT 0.15%), and 1 frozen Core-3 ETF swing sleeve (plus top2_capped and top1 modes). Zero live orders. Not SEBI-registered investment advice.
 
 ## Key URLs
 - Dashboard: https://trademind.kishnaxai.in/
@@ -8,12 +8,17 @@
 - Author portfolio: https://kishnaxai.in/
 - Sitemap: https://trademind.kishnaxai.in/sitemap.xml
 
-## Methodology Summary
-- Paper capital: ₹30,000 total (₹15,000/slot, 1x cash, no MIS leverage)
-- Fee model: Broker equity intraday fees (brokerage min(₹20, 0.03%) per leg, STT 0.025% sell, exchange txn 0.00297%, SEBI ₹10/cr, stamp 0.003% buy, 18% GST)
-- Slippage logging: Exact trigger price vs live best bid/ask quote and fill delta (bps)
-- Ambiguous-bar handling: If a 5m bar hits both 15m High and 15m Low, P1 OCO entry is skipped
-- Data separation: Historical dry-test replays are labeled `is_replay=true` and kept strictly separate from live forward-test rows (`is_replay=false`)
+## 5-Year Backtest (2022–2026, ₹1,00,000 Capital Basis)
+- Intraday Cash (7 sleeves, 1,227 days, 1× cash, realistic fees):
+  - Best: `p1_oco` +₹75,009 (1bp) / +₹41,533 (3bp), DD 14.3%, t=+2.07, 4/5 yr+
+  - Controls: `orb15_all50_blind` −₹59,185, `vwap_pullback_inplay` −₹38,675, `pdh_pdl_sweep` −₹1,19,037
+- Swing Core-3 ETF (`swing/`, 2023–2026 active, 2022 = 200-DMA warmup, 10 bp/side slip):
+  - Live default `swing_readonly` (`vol_capped`): +₹66,892 (0% cash, DD 12.5%, 4/4 yr+) / +₹77,457 (6.5% LIQUIDBEES proxy)
+- Nifty 50 Options Shadow (8 sleeves, MODELED Black-76, NOT historical broker fills, live-calibrated 0.91× VIX):
+  - Fits ≤₹1L margin: `opt_weekly_ic_300_500_sl2x` +₹41,981 (0.91×, Stress +₹24,692, t=+0.67), `opt_weekly_bps_150_350` +₹2,145 (Stress −₹19,412), `opt_iron_fly_200_sl30` −₹1,09,795, `opt_orb15_buy_atm` −₹1,39,736, `opt_long_straddle_nosl` −₹5,65,681
+  - Exceeds ₹1L margin (reference only): `opt_short_straddle_sl25` +₹3,19,838 (~₹1.4L–1.8L), `opt_short_straddle_sl50` +₹3,38,145 (~₹1.4L–1.8L), `opt_short_strangle_150_sl30` +₹83,124 (~₹1.1L–1.5L)
 
-## Legal Disclaimer
-Educational software engineering project only. Not SEBI-registered, not financial advice, no live money deployed.
+## Data Separation & Caveats
+- Historical 5Y backtest (`backtest_16_1l_5y.json`), 5-day dry-test replay (`is_replay=true`), and live forward paper records (`is_replay=false`) are kept strictly separate.
+- Opposing/overlapping sleeves are never summed into one artificial total P&L.
+- Educational software engineering project only. Not SEBI-registered, not financial advice, no live money deployed.

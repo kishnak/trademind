@@ -7,7 +7,7 @@ import unittest
 from urllib import error, request
 
 from flight_recorder.runner import DEFAULT_NIFTY50
-from flight_recorder.server import AlertLimiter, RuntimeState, start_http_server
+from flight_recorder.server import AlertLimiter, RuntimeState, _in_entry_window, _is_rate_limit_err, start_http_server
 from flight_recorder.store import FlightRecorder
 from flight_recorder.supabase_sync import (
     SupabaseSync,
@@ -30,6 +30,14 @@ class FlightServerAndSyncTests(unittest.TestCase):
         self.assertFalse(lim.allow("stale", now_mono=200.0))
         self.assertTrue(lim.allow("other", now_mono=200.0))
         self.assertTrue(lim.allow("stale", now_mono=1001.0))
+
+    def test_late_boot_window_and_429_helpers(self):
+        self.assertTrue(_in_entry_window("09:30", "09:30", "09:40"))
+        self.assertTrue(_in_entry_window("09:40", "09:30", "09:40"))
+        self.assertFalse(_in_entry_window("12:46", "09:30", "09:40"))
+        self.assertFalse(_in_entry_window("12:46", "09:20", "09:35"))
+        self.assertTrue(_is_rate_limit_err(RuntimeError("Broker GET failed (429)")))
+        self.assertFalse(_is_rate_limit_err(RuntimeError("timeout")))
 
     def test_supabase_payload_builders_and_noop(self):
         self.assertAlmostEqual(spread_bp_from_quote(99.9, 100.1, 100.0), 20.0, places=2)

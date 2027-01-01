@@ -320,6 +320,14 @@ def start_http_server(state: RuntimeState, *, host: str = "0.0.0.0", port: int =
     return srv
 
 
+def _is_rate_limit_err(exc: Exception) -> bool:
+    return "(429)" in str(exc) or "429" in str(exc)
+
+
+def _in_entry_window(hm: str, start_hm: str, end_hm: str) -> bool:
+    return start_hm <= hm <= end_hm
+
+
 def _run_live_session(
     *,
     env: Dict[str, str],
@@ -485,6 +493,9 @@ def _run_live_session(
             hist_vol15[sym] = pvs
         except Exception as exc:
             _emit("error", {"msg": f"preload {sym}: {exc}"}, sleeve="scanner")
+            if _is_rate_limit_err(exc):
+                stop_event.wait(2.0)
+        stop_event.wait(0.18)
 
     _emit("heartbeat", {"stage": "preload_done", "syms_with_hist": len(prev_closes)})
     state.mark_tick(feed_status="READY")
@@ -494,8 +505,18 @@ def _run_live_session(
     triggered: Dict[str, set] = {k: set() for k in ("p1_oco", "p1_chase_open", "vwap_pullback_inplay", "pdh_pdl_sweep")}
     orb_opt_done = False
     last_opt_log = 0.0
+    last_vix_poll = 0.0
+    opt_backoff_until = 0.0
+    opt_backoff_sec = 120.0
+    bars_cache: Dict[tuple, Dict[str, List[float]]] = {}
     last_ok_poll = time.monotonic()
     poll_s = max(int(poll_seconds), 30)
+
+    def _cached_bars(sym_name: str, inst_key: str, bucket_hm: str) -> Dict[str, List[float]]:
+        ck = (sym_name, bucket_hm)
+        if ck not in bars_cache:
+            bars_cache[ck] = bars_fn(api, inst_key)
+        return bars_cache[ck]
 
     def _open_cash(sleeve: str, sym: str, side: int, t_str: str, trig: float, stop: float) -> None:
         qd = quote_fn(api, keymap[sym])
@@ -526,22 +547,27 @@ def _run_live_session(
 
         poll_ok = False
         opt_snap: Optional[Dict] = None
-        if expiry:
+        now_mono = time.monotonic()
+        bucket_5m = f"{now.hour:02d}:{(now.minute // 5) * 5:02d}"
+        if expiry and now_mono >= opt_backoff_until:
             try:
-                vi = vix_last_fn(api)
-                if vi is not None:
-                    vx_now = vi
+                if now_mono - last_vix_poll >= 300.0 or vx_now is None:
+                    vi = vix_last_fn(api)
+                    if vi is not None:
+                        vx_now = vi
+                    last_vix_poll = now_mono
                 opt_snap = opt_snap_fn(api, expiry, vx_now)
+                opt_backoff_sec = 120.0
                 if opt_snap and opt_snap.get("present"):
                     poll_ok = True
                     nf_spot = opt_snap.get("spot", nf_spot)
                 if time.time() - last_opt_log >= 900 or hm in ("09:20", "09:30", "15:10", "15:15"):
                     _emit("options_snapshot", opt_snap, sleeve="options_shadow")
                     last_opt_log = time.time()
-                if "09:20" <= hm < "15:05":
+                if _in_entry_window(hm, "09:20", "09:35"):
                     for p in opt_ledger.open_intraday_suite(opt_snap, now.isoformat(timespec="seconds")):
                         _emit("options_fill", p, sleeve=p["strategy"])
-                if "09:30" <= hm < "15:05":
+                if _in_entry_window(hm, "09:30", "09:50"):
                     for p in opt_ledger.open_weekly_suite(opt_snap, now.isoformat(timespec="seconds")):
                         _emit("options_fill", p, sleeve=p["strategy"])
                 for c_opt in opt_ledger.update_all(
@@ -565,6 +591,9 @@ def _run_live_session(
             except Exception as exc:
                 _emit("error", {"msg": f"options_loop: {exc}"}, sleeve="options_shadow")
                 _alert_err("opt_loop", f"options_loop: {exc}")
+                if _is_rate_limit_err(exc):
+                    opt_backoff_until = time.monotonic() + opt_backoff_sec
+                    opt_backoff_sec = min(opt_backoff_sec * 2.0, 600.0)
 
         if hm >= "09:30" and not scanned:
             try:
@@ -573,8 +602,10 @@ def _run_live_session(
                 for sym, key in keymap.items():
                     try:
                         univ_today[sym] = bars_fn(api, key)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        if _is_rate_limit_err(exc):
+                            stop_event.wait(2.0)
+                    stop_event.wait(0.18)
                 snap, wls = build_scanner_snapshot(
                     univ_today, prev_closes, hist_vol15, nf_today,
                     prev_highs=prev_highs, prev_lows=prev_lows,
@@ -582,10 +613,14 @@ def _run_live_session(
                 latest_scanner = snap
                 _emit("scanner_snapshot", snap, sleeve="scanner")
                 poll_ok = True
-                for sl_name in ("b1_d3_d2", "d3_gapup_fade", "orb15_all50_blind"):
-                    for c in wls[sl_name]:
-                        trig = float(univ_today.get(c.sym, {}).get("09:30", [c.c25])[0])
-                        _open_cash(sl_name, c.sym, c.dir15, hm, trig, c.l15 if c.dir15 == 1 else c.h15)
+                if _in_entry_window(hm, "09:30", "09:40"):
+                    for sl_name in ("b1_d3_d2", "d3_gapup_fade", "orb15_all50_blind"):
+                        for c in wls[sl_name]:
+                            trig = float(univ_today.get(c.sym, {}).get("09:30", [c.c25])[0])
+                            _open_cash(sl_name, c.sym, c.dir15, hm, trig, c.l15 if c.dir15 == 1 else c.h15)
+                else:
+                    for sl_name in ("b1_d3_d2", "d3_gapup_fade", "orb15_all50_blind"):
+                        _emit("order_skip", {"reason": "late_boot_missed_0930_window", "hm": hm}, sleeve=sl_name)
                 scanned = True
                 _sync_daily("LIVE_SCANNED")
             except Exception as exc:
@@ -619,7 +654,7 @@ def _run_live_session(
                     if c.sym in triggered["p1_oco"]:
                         continue
                     try:
-                        bars = bars_fn(api, keymap[c.sym])
+                        bars = _cached_bars(c.sym, keymap[c.sym], bucket_5m)
                         cand_times = [t for t in sorted(bars) if "09:30" <= t <= "11:00"]
                         for ti, bt in enumerate(cand_times):
                             side, trig, stop = check_oco_trigger(bars[bt], c.h15, c.l15)
@@ -644,7 +679,7 @@ def _run_live_session(
                 if c.sym in triggered["vwap_pullback_inplay"]:
                     continue
                 try:
-                    bars = bars_fn(api, keymap[c.sym])
+                    bars = _cached_bars(c.sym, keymap[c.sym], bucket_5m)
                     ts = [t for t in sorted(bars) if "09:30" <= t <= "12:00"]
                     for ti in range(1, len(ts)):
                         t, pt = ts[ti], ts[ti - 1]
@@ -667,7 +702,7 @@ def _run_live_session(
                     if c.sym in triggered["pdh_pdl_sweep"]:
                         continue
                     try:
-                        bars = bars_fn(api, keymap[c.sym])
+                        bars = _cached_bars(c.sym, keymap[c.sym], bucket_5m)
                         ts = [t for t in sorted(bars) if "09:20" <= t <= "12:00"]
                         for ti in range(len(ts) - 1):
                             sd, stop = check_pdh_pdl_sweep(bars[ts[ti]], c.pdh, c.pdl)
@@ -808,7 +843,7 @@ def run_serve(
             today_iso = now.date().isoformat()
             hm = now.strftime("%H:%M")
             is_weekday = now.weekday() < 5
-            if is_weekday and "09:00" <= hm < "15:25" and last_session_run != today_iso:
+            if is_weekday and "09:00" <= hm < "15:10" and last_session_run != today_iso:
                 last_session_run = today_iso
                 try:
                     _run_live_session(

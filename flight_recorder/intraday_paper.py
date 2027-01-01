@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from statistics import fmean, median
 from typing import Dict, List, Optional, Tuple
 
-SLOT_CAPITAL_RS = 15000.0
+SLOT_CAPITAL_RS = 50000.0  # Rs 1,00,000 total across 2 unleveraged 1x cash slots
 DEFAULT_SLIP_BP = 1.0  # fallback only when live bid/ask quote unavailable
 
 
